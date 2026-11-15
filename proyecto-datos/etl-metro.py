@@ -3,12 +3,16 @@
 PROYECTO: Pipeline ETL - Demanda de Usuarios del Metro de Panamá
 DESCRIPCIÓN: Script automatizado para la extracción, limpieza, transformación 
              y consolidación de datos históricos de demanda (Línea 1 y Línea 2).
-AUTOR: Portafolio de Ingeniería / Análisis de Datos
+AUTOR: Harold Torres
 =============================================================================
 """
 
 import pandas as pd
 import requests
+import os
+
+#Carpeta donde está guardado este script
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 #DICCIONARIOS GLOBALES DE MAPEO
 MAPEO_MESES = {
@@ -38,7 +42,7 @@ def procesar_linea(url_descarga, nombre_linea, numero_tramo):
         return None
 
     #Guardado temporal del archivo descargado
-    temp_file = f"temp_{nombre_linea.lower().replace(' ', '_')}.csv"
+    temp_file = os.path.join(BASE_DIR, f"temp_{nombre_linea.lower().replace(' ', '_')}.csv")
     with open(temp_file, "wb") as f:
         f.write(response.content)
 
@@ -72,6 +76,7 @@ def procesar_linea(url_descarga, nombre_linea, numero_tramo):
     df = df[['Fecha', 'Línea', 'Mes', 'Año', 'Días Laborables', 'Días Sábados', 'Días Feriados']]
     
     print(f"✨ ¡{nombre_linea} procesada con éxito!")
+    os.remove(temp_file)
     return df
 
 #EJECUCIÓN DEL PIPELINE PRINCIPAL ---
@@ -88,13 +93,13 @@ df_l1 = procesar_linea(URL_L1, "Línea 1", numero_tramo=1)
 #Llamada a la función para procesar la Línea 2
 df_l2 = procesar_linea(URL_L2, "Línea 2", numero_tramo=2)
 
-if df_l1 is not None:
+if df_l1 is not None and df_l2 is not None:
     
     #Unir ambos DataFrames en uno solo (maestro)
     df_maestro = pd.concat([df_l1, df_l2], ignore_index=True)
 
     #Guardar archivo maestro para Power BI
-    archivo_salida = 'proyecto-datos/demanda_metro_maestro.csv'
+    archivo_salida = os.path.join(BASE_DIR, 'demanda_metro_maestro.csv')
     df_maestro.to_csv(archivo_salida, index=False, encoding='utf-8')
 
     print(f"\n🚀 ¡ETL completado! Archivo maestro guardado en: {archivo_salida}")

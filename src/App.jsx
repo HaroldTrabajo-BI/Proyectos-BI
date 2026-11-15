@@ -56,7 +56,7 @@ const trabajos = [
     fuente:
       "Los datos se obtienen del portal de Datos Abiertos de Panamá, donde se encuentran disponibles los archivos CSV correspondientes a la demanda de pasajeros de ambas líneas.",
     carga:
-      "Finalmente se integraran los registros procesados de las líneas 1 y 2 del Metro de Panamá en un único DataFrame y exportarlo a un archivo CSV maestro para su posterior utilización en Power BI.",
+      "Finalmente, se integraron los registros procesados de las líneas 1 y 2 del Metro de Panamá en un único DataFrame, que se exportó a un archivo CSV maestro para su uso en Power BI.",
     enlaceLinea1: "https://lix.li/QVVTN",
     enlaceLinea2: "https://lix.li/qVMWZF",
     codigoPandas: `import pandas as pd
@@ -67,8 +67,8 @@ df = pd.read_csv(temp_file, sep=";", skiprows=5, header=None, encoding="latin-1"
 response = requests.get(url_descarga, headers=headers)
 
 if response.status_code != 200:
-    print(f"Error al descargar {nombre_linea}. Código: {response.status_code}")
-    return None`,
+  print(f"Error al descargar {nombre_linea}. Código: {response.status_code}")
+  return None`,
     codigoTransformacionFechas: `
 partes = df.iloc[:, 0].astype(str).str.split('-', expand=True)
 df['Mes'] = partes[0].str.lower().map(MAPEO_MESES)
@@ -85,9 +85,8 @@ df = df.drop(columns=['Mes_Num'])
 # Reordenamiento de columnas
 df = df[['Fecha', 'Línea', 'Mes', 'Año', 'Días Laborables', 'Días Sábados', 'Días Feriados']]`,
     codigoGuardado: `df_maestro = pd.concat([df_l1, df_l2], ignore_index=True)
-
-    archivo_salida = 'proyecto-datos/demanda_metro_maestro.csv'
-    df_maestro.to_csv(archivo_salida, index=False, encoding='utf-8')`,
+archivo_salida = os.path.join(BASE_DIR, 'demanda_metro_maestro.csv')
+df_maestro.to_csv(archivo_salida, index=False, encoding='utf-8')`,
     enlacePython:"https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-datos/etl-metro.py",
     enlaceCSVmaestro:"https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-datos/demanda_metro_maestro.csv",
 
@@ -295,18 +294,29 @@ function Inicio() {
         <div className="contenedor presentacion-interior">
           <div className="presentacion-texto">
 
+            <p className="eyebrow">
+              INGENIERÍA · ANÁLISIS DE DATOS
+            </p>
 
             <h1>
-              Soluciones digitales
-              <br className="salto-escritorio" />
-              {" "}para mejores decisiones
+              Harold Torres
             </h1>
 
-            <p className="introduccion">
-              Un espacio para presentar proyectos,
-              informes y herramientas interactivas
-              que transforman información en resultados.
+            <p className="introduccion" style={{ fontSize: "18px" }}>
+              Me interesa el análisis de datos y convertir información
+              dispersa en resultados que sirvan para decidir. En este
+              portafolio documento proyectos con datos públicos de
+              Panamá: desde la extracción y limpieza hasta los
+              dashboards y las conclusiones.
             </p>
+
+            <div className="etiquetas" style={{ marginTop: "28px" }}>
+              <span>Python</span>
+              <span>Pandas</span>
+              <span>SQL</span>
+              <span>Power BI</span>
+              <span>Excel</span>
+            </div>
 
             <Link
               className="boton-principal"
@@ -357,6 +367,7 @@ function Inicio() {
     </main>
   );
 }
+
 
 /* PAGINAS DE PROYECTOS, INFORMES Y DASHBOARDS */
 
@@ -628,6 +639,7 @@ function DetalleTrabajo() {
                   <p>{trabajo.carga}</p>
 
                   <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#475569", display: "flex", flexDirection: "column", gap: "0.5rem", fontSize: "0.9rem", marginTop: "0.5rem" }}>
+                    <li><strong>os.path.join(BASE_DIR, ...)</strong> Construye la ruta de salida a partir de la ubicación del script, para que el archivo se guarde siempre en el mismo lugar sin importar desde dónde se ejecute.</li>
                     <li><strong>pd.concat()</strong> Combina los DataFrames verticalmente.</li>
                     <li><strong>to_csv()</strong> Exporta el DataFrame maestro resultante.</li>
                   </ul>
@@ -758,7 +770,7 @@ function DetalleTrabajo() {
 
                     <div className="grid-hallazgos">
                         {/* Primera tarjeta */}
-                        <article className="tarjeta-hallazgo destacado">
+                        <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
                                 DEMANDA ACUMULADA
                             </span>
@@ -773,8 +785,7 @@ function DetalleTrabajo() {
                             </strong>
 
                             <p>
-                                Pasajeros registrados entre 2018 y 2026,
-                                considerando ambas líneas del Metro de Panamá.
+                                Pasajeros registrados entre 2018 y 2026. La Línea 2 inició operaciones en 2019, por lo que sus datos comienzan ese año.
                             </p>
                         </article>
                         {/* Segunda tarjeta */}
@@ -808,18 +819,21 @@ function DetalleTrabajo() {
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                2019 -11,456,119
+                                2019
                             </strong>
 
                             <p>
-                                Durante 2019 se alcanzó el mayor volumen anual de pasajeros, sumando 8,194,366 usuarios en la Línea 1 y 3,261,753 en la Línea 2. 
-                                Esto podría estar relacionado, en parte, con la Jornada Mundial de la Juventud (JMJ), celebrada en Panamá durante enero.
+                                11,456,119 pasajeros, el año con mayor demanda del periodo analizado. 
+                                Sumó 8,194,366 usuarios en la Línea 1 y 3,261,753 en la Línea 2. Esto 
+                                podría estar relacionado, en parte, con la Jornada Mundial de la Juventud (JMJ), 
+                                celebrada en Panamá durante enero.
                             </p>
+                                
                         </article>
                         {/* Cuarta tarjeta */}
                         <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
-                                EVOLUCIÓN DE LA DEMANDA
+                                CAÍDA 2020 VS 2019
                             </span>
 
                             <h3>
@@ -855,7 +869,9 @@ function DetalleTrabajo() {
                                 años completos entre 2021 y 2025. Esto podría estar relacionado con las fiestas de fin de año, las compras y otras actividades propias de 
                                 la temporada. Por otro lado, enero y febrero presentan una menor cantidad de pasajeros, posiblemente debido a las vacaciones escolares y 
                                 universitarias, que reducen los desplazamientos habituales. Estos resultados permiten identificar variaciones en el uso del Metro a lo largo 
-                                del año y reconocer los períodos de mayor demanda.
+                                del año y reconocer los períodos de mayor demanda. Para la operación, esto implica que el refuerzo de frecuencia y personal debería concentrarse
+                                 en diciembre, mientras enero y febrero permiten programar mantenimiento con menor 
+                                 impacto en los usuarios.
                             </p>
                         </article>
                         {/* Sexta tarjeta */}
@@ -910,7 +926,7 @@ function DetalleTrabajo() {
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                Relación indirecta
+                                Sin relación consistente
                             </strong>
 
                             <p>
@@ -918,7 +934,9 @@ function DetalleTrabajo() {
                                 con la demanda de pasajeros del Metro de Panamá. Durante 2020, la disminución de los combustibles coincidió con una fuerte caída en la cantidad de 
                                 pasajeros, en un período marcado por la pandemia. Posteriormente, entre 2021 y 2022, el aumento de los precios coincidió con la recuperación de la 
                                 demanda. Sin embargo, durante 2023 y 2024 los combustibles registraron reducciones, mientras que la cantidad de pasajeros continuó creciendo. 
-                                En 2026 también se observaron incrementos importantes en los precios, aunque la demanda presentó variaciones a lo largo de los meses.
+                                En 2026 también se observaron incrementos importantes en los precios, aunque la demanda presentó variaciones a lo largo de los meses. En conjunto, 
+                                el precio del combustible no funciona como predictor confiable de la demanda del Metro: los períodos en que ambos coincidieron se explican mejor 
+                                por la pandemia y la recuperación posterior que por el precio en sí.
                             </p>
                         </article>
 
