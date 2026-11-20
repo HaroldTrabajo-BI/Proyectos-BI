@@ -215,8 +215,9 @@ h1 {
 
 .cuadricula-areas {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 440px));
   gap: 25px;
+  justify-content: start;
 }
 
 .tarjeta {

@@ -17,30 +17,33 @@ const areas = [
   {
     id: "proyectos",
     titulo: "Caso de Estudio 1",
-    especialidad: "Demanda del Metro de Panamá (2018–2026)",
-    descripcion: "Procesamiento de datos históricos, visualización de indicadores y análisis del flujo de usuarios en la Línea 1 y 2.",
+    especialidad: "Metro de Panamá: demanda, ingresos y operación (2017–2026)",
+    descripcion: "Pipeline ETL sobre datos públicos, informe en Power BI y análisis de eficiencia operativa (Línea 1) y financiera del sistema.",
     enlace: "Ver proyecto",
-    icono: "capas",
+    icono: "tren",
+    visible: true,
   },
   {
     id: "proyectos2",
     titulo: "Caso de Estudio 2",
     especialidad: "Pendiente",
-    descripcion:
-      "Pendiente.",
+    descripcion: "Pendiente.",
     enlace: "Ver informes",
     icono: "documento",
+    visible: false,
   },
   {
     id: "proyectos3",
     titulo: "Caso de Estudio 3",
     especialidad: "Pendiente",
-    descripcion:
-      "Pendiente.",
+    descripcion: "Pendiente.",
     enlace: "Ver dashboards",
     icono: "grafico",
+    visible: false,
   },
 ];
+
+const areasVisibles = areas.filter((area) => area.visible);
 
 
 const trabajos = [
@@ -49,16 +52,22 @@ const trabajos = [
     categoria: "proyectos",
     titulo: "Pipeline ETL",
     descripcion:
-      "Extracción, limpieza, estandarización y consolidación de registros históricos de demanda de pasajeros de las líneas 1 y 2 del Metro de Panamá.",
-    herramientas: ["Python", "Pandas", "ETL", "VS Code"],
+            "Extracción, validación y consolidación de cinco fuentes oficiales: demanda, ingresos tarifarios, ingresos no tarifarios y kilometraje de trenes (2017–2026).",
+    herramientas: ["Python", "Pandas", "Requests", "ETL"],
     objetivo:
-      "Desarrollar un proceso ETL utilizando Python para extraer, limpiar, transformar y consolidar los datos de demanda de pasajeros de las líneas 1 y 2 del Metro de Panamá, facilitando su posterior análisis mediante Power BI.",
+      "Desarrollar un proceso ETL en Python que extraiga, valide y consolide cinco fuentes oficiales del Metro de Panamá (demanda de las líneas 1 y 2, ingresos tarifarios, ingresos no tarifarios y kilometraje de trenes de la Línea 1) y entregue cuatro tablas limpias y un informe de incidencias para su análisis en Power BI.",
     fuente:
-      "Los datos se obtienen del portal de Datos Abiertos de Panamá, donde se encuentran disponibles los archivos CSV correspondientes a la demanda de pasajeros de ambas líneas.",
+      "Los datos se obtienen del portal de Datos Abiertos de Panamá, donde el Metro de Panamá publica archivos CSV de demanda, ingresos y operación. Los archivos llegan con encabezados institucionales, períodos fuera de orden y cifras en formatos distintos, por lo que cada uno requirió limpieza específica.",
+    notaFuentes:
+      "El kilometraje de la Línea 2 se descartó: presentaba períodos repetidos con valores contradictorios que no se podían corregir sin inventar datos.",
     carga:
       "Finalmente, se integraron los registros procesados de las líneas 1 y 2 del Metro de Panamá en un único DataFrame, que se exportó a un archivo CSV maestro para su uso en Power BI.",
-    enlaceLinea1: "https://lix.li/QVVTN",
-    enlaceLinea2: "https://lix.li/qVMWZF",
+    fuentes: [
+      { nombre: "CSV Demanda Línea 1", url: "https://lix.li/QVVTN" },
+      { nombre: "CSV Demanda Línea 2", url: "https://lix.li/qVMWZF" },
+      { nombre: "CSV Ingresos tarifarios", url: "https://surl.li/eitotr" },
+      { nombre: "CSV Ingresos no tarifarios", url: "https://surl.li/fqxxxe" },
+      { nombre: "CSV Rodadura de trenes Línea 1", url: "https://surl.li/gwckuo" },],
     codigoPandas: `import pandas as pd
 
 # Lectura del archivo omitiendo el encabezado institucional
@@ -95,17 +104,16 @@ df_maestro.to_csv(archivo_salida, index=False, encoding='utf-8')`,
     id: "Reporte-Metro",
     categoria: "proyectos",
     descripcion:
-      "Diseño y desarrollo de informe ejecutivo interactivo en Power BI para consultar resultados, analizar indicadores de desempeño y evaluar tendencias.",
-    titulo: "Informes y reportes de gestión",
-    objetivo:
-      "Presentar los informes ejecutivos y reportes visuales desarrollados mediante Excel y Power BI, mostrando el proceso de organización y análisis de la información proveniente de archivos CSV."+ 
-      " A través de estos trabajos se busca destacar la aplicación de herramientas de análisis de datos para estructurar información, "+ 
-      "visualizar indicadores, identificar tendencias y facilitar la interpretación de resultados.",
-    herramientas: ["Excel", "Power BI", "Datos"],
+      "Relación entre demanda, kilómetros recorridos e ingresos: pasajeros por km, ingreso por pasajero y peso del ingreso no tarifario.",
+    herramientas: ["Power BI", "DAX", "Análisis"],
     problema:
-      "La información y los indicadores requieren una presentación estructurada que facilite su consulta e interpretación.",
+      "La demanda de pasajeros por sí sola no dice si el sistema opera con eficiencia ni cuánto deja cada viaje.",
     solucion:
-      "Desarrollar informes ejecutivos y reportes en Power BI que permitan consultar resultados, analizar indicadores y visualizar tendencias.",
+      "Cruzar demanda, kilómetros e ingresos para medir pasajeros por kilómetro, ingreso por pasajero y dependencia del ingreso no tarifario, validando los resultados contra las tarifas oficiales.",
+    titulo: "Eficiencia operativa y financiera",
+    objetivo:
+      "Construir un informe interactivo en Power BI a partir de las fuentes consolidadas por el ETL, para analizar la evolución de la demanda, el aprovechamiento del servicio (pasajeros por kilómetro) y el desempeño financiero (ingreso por pasajero y peso del ingreso no tarifario), validando los resultados contra las tarifas oficiales."+ 
+      "visualizar indicadores, identificar tendencias y facilitar la interpretación de resultados.",
     
     capturas: [
         {
@@ -202,6 +210,20 @@ function Icono({ tipo }) {
     );
   }
 
+  if (tipo === "tren") {
+    return (
+      <svg {...props}>
+        <rect width="16" height="16" x="4" y="3" rx="2" />
+        <path d="M4 11h16" />
+        <path d="M12 3v8" />
+        <path d="m8 19-2 3" />
+        <path d="m18 22-2-3" />
+        <path d="M8 15h.01" />
+        <path d="M16 15h.01" />
+      </svg>
+    );
+  }
+
   if (tipo === "documento") {
     return (
       <svg {...props}>
@@ -257,7 +279,7 @@ function Encabezado() {
             Inicio
           </NavLink>
 
-          {areas.map((area) => (
+          {areasVisibles.map((area) => (
             <NavLink
               key={area.id}
               to={`/${area.id}`}
@@ -333,7 +355,7 @@ function Inicio() {
       <section className="areas">
         <div className="contenedor cuadricula-areas">
 
-          {areas.map((area) => (
+          {areasVisibles.map((area) => (
             <article className="tarjeta" key={area.id}>
 
               <div className="icono-tarjeta">
@@ -393,11 +415,11 @@ function PaginaCategoria({ categoriaId }) {
         </Link>
 
         <p className="eyebrow">
-          PORTAFOLIO PROFESIONAL
+          {area.titulo.toUpperCase()}
         </p>
 
         <h1 className="titulo-interior">
-          {area.titulo}
+          {area.especialidad}
         </h1>
 
         <p className="descripcion-interior">
@@ -495,25 +517,24 @@ function DetalleTrabajo() {
                 <section className="bloque-ficha">
                   <h2>02. Fuente de los datos</h2>
                   <p>{trabajo.fuente}</p>
-                  <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem"}}>
-                    <a
-                      href={trabajo.enlaceLinea1}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "#2563EB", textDecoration: "none", fontWeight: "500" }}
-                    >
-                      <span>📁</span> CSV Demanda Línea 1 ↗
-                    </a>
-
-                    <a
-                      href={trabajo.enlaceLinea2}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "#2563EB", textDecoration: "none", fontWeight: "500" }}
-                    >
-                      <span>📁</span> CSV Demanda Línea 2 ↗
-                    </a>
+                  
+                  <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                    {trabajo.fuentes.map((fuente) => (
+                      <a
+                        key={fuente.nombre}
+                        href={fuente.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "#2563EB", textDecoration: "none", fontWeight: "500" }}
+                      >
+                        <span>📁</span> {fuente.nombre} ↗
+                      </a>
+                    ))}
                   </div>
+
+                  <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>
+                    {trabajo.notaFuentes}
+                  </p>
                 </section>
 
                 <section className="bloque-ficha">
@@ -781,7 +802,7 @@ function DetalleTrabajo() {
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                78,872,677
+                                977 millones de pasajeros
                             </strong>
 
                             <p>
@@ -803,7 +824,7 @@ function DetalleTrabajo() {
                             </strong>
 
                             <p>
-                                La Línea 1 concentra el 63.3% de la demanda acumulada, con 45,467,189 pasajeros registrados entre 2019 y agosto de 2026, 
+                                La Línea 1 concentra el 67.2% de la demanda acumulada, con 45,467,189 pasajeros registrados entre 2019 y agosto de 2026, 
                                 superando a la Línea 2, que representa el 36.7%. Esta diferencia evidencia una mayor utilización de la Línea 1 durante los 
                                 años analizados, manteniendo una demanda superior en cada uno de los períodos comparables.
                             </p>
@@ -819,7 +840,7 @@ function DetalleTrabajo() {
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                2019
+                                2024
                             </strong>
 
                             <p>
@@ -841,7 +862,7 @@ function DetalleTrabajo() {
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                -59.6%
+                                -53.9%
                             </strong>
 
                             <p>
@@ -997,7 +1018,7 @@ function DetalleTrabajo() {
                   </div>
                   <div>
                     <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "700", color: "#F8FAFC" }}>Flujo del proceso ETL</h3>
-                    <p style={{ margin: 0, fontSize: "0.75rem", color: "#94A3B8" }}>Demanda de pasajeros · Metro de Panamá</p>
+                    <p style={{ margin: 0, fontSize: "0.75rem", color: "#94A3B8" }}>Demanda, ingresos y operación · Metro de Panamá</p>
                   </div>
                 </div>
 
@@ -1012,8 +1033,8 @@ function DetalleTrabajo() {
                         <img src="fuente.png" alt="Icono Fuente" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       </div>
                       <div>
-                        <div style={{ fontWeight: "600", color: "#E2E8F0" }}>Línea 1 & Línea 2</div>
-                        <div style={{ fontSize: "0.75rem", color: "#94A3B8" }}>Archivos CSV independientes</div>
+                        <div style={{ fontWeight: "600", color: "#E2E8F0" }}>5 archivos CSV oficiales</div>
+                        <div style={{ fontSize: "0.75rem", color: "#94A3B8" }}>Demanda, ingresos y kilometraje</div>
                       </div>
                     </div>
                   </div>
@@ -1030,7 +1051,7 @@ function DetalleTrabajo() {
                       </div>
                       <div>
                         <div style={{ fontWeight: "600", color: "#E2E8F0" }}>Python + Requests</div>
-                        <div style={{ fontSize: "0.75rem", color: "#94A3B8" }}>Peticiones HTTP automatizadas</div>
+                        <div style={{ fontSize: "0.75rem", color: "#94A3B8" }}>Descarga con respaldo local</div>
                       </div>
                     </div>
                   </div>
@@ -1046,7 +1067,27 @@ function DetalleTrabajo() {
                         <img src="transformacion.png" alt="Icono Transformación" style={{ width: "90%", height: "90%", objectFit: "cover" }} />
                       </div>
                       <div style={{ fontSize: "0.78rem", color: "#CBD5E1" }}>
-                        Limpieza y estructuración de datos con Pandas
+                        Pandas: normaliza montos, corrige períodos y reconstruye el total mensual de pasajeros
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ color: "#FBBF24", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px #FBBF24", margin: "0.2rem 0" }}>↓</div>
+
+                  <div style={{ width: "100%", background: "#1E293B", border: "1px solid #D97706", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(245, 158, 11, 0.15)" }}>
+                    <div style={{ display: "inline-block", background: "rgba(245, 158, 11, 0.2)", color: "#FBBF24", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+                      VALIDACIÓN
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed #F59E0B", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(245, 158, 11, 0.05)", color: "#FBBF24", flexShrink: 0 }}>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="m8 12 3 3 5-6" />
+                        </svg>
+                      </div>
+                      <div>
+                        <div style={{ fontWeight: "600", color: "#E2E8F0" }}>Controles de calidad</div>
+                        <div style={{ fontSize: "0.75rem", color: "#94A3B8" }}>Duplicados, períodos y valores atípicos</div>
                       </div>
                     </div>
                   </div>
@@ -1062,8 +1103,8 @@ function DetalleTrabajo() {
                         <img src="datosFinal.png" alt="Icono Consolidación" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       </div>
                       <div>
-                        <div style={{ fontWeight: "600", color: "#E2E8F0" }}>Unión de líneas</div>
-                        <div style={{ fontSize: "0.75rem", color: "#A855F7" }}>demanda_metro_maestro.csv</div>
+                        <div style={{ fontWeight: "600", color: "#E2E8F0" }}>Tablas listas para Power BI</div>
+                        <div style={{ fontSize: "0.75rem", color: "#A855F7" }}>4 CSV + informe_validacion.csv</div>
                       </div>
                     </div>
                   </div>
@@ -1136,16 +1177,6 @@ function App() {
           element={
             <PaginaCategoria categoriaId="proyectos" />
           }
-        />
-
-        <Route
-          path="/proyectos2"
-          element={<EnConstruccion titulo="Caso de Estudio 2 — En Construcción" />}
-        />
-
-        <Route
-          path="/proyectos3"
-          element={<EnConstruccion titulo="Caso de Estudio 3 — En Construcción" />}
         />
 
         <Route

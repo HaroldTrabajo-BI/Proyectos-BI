@@ -1,0 +1,9 @@
+Fuente,Detalle
+Ingresos tarifarios,Período 'ago-21' rompe la secuencia tras 'jul-17'. Se corrige a 2017.
+Ingresos no tarifarios,4 montos negativos (notas de crédito). Se conservan.
+Kilometraje L1,Fila duplicada exacta para 'nov-21'. Se elimina la repetida.
+Kilometraje L1,"Meses con valores idénticos en los 26 trenes: sep-20, nov-20. Se conservan, revisar en la fuente."
+Kilometraje L1,"Meses con valores idénticos en los 26 trenes: ago-25, nov-25. Se conservan, revisar en la fuente."
+Kilometraje L1,Falta el mes 2025-12 en el archivo original. Ese año queda incompleto para comparaciones anuales.
+Kilometraje L1,"Kilometraje negativo (-329 km) en T1107, 2023-07. Se marca como dato ausente."
+Kilometraje L1,"Kilometraje negativo (-952 km) en T1115, 2023-07. Se marca como dato ausente."
