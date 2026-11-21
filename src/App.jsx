@@ -59,45 +59,108 @@ const trabajos = [
     fuente:
       "Los datos se obtienen del portal de Datos Abiertos de Panamá, donde el Metro de Panamá publica archivos CSV de demanda, ingresos y operación. Los archivos llegan con encabezados institucionales, períodos fuera de orden y cifras en formatos distintos, por lo que cada uno requirió limpieza específica.",
     notaFuentes:
-      "El kilometraje de la Línea 2 se descartó: presentaba períodos repetidos con valores contradictorios que no se podían corregir sin inventar datos.",
+      "El kilometraje de la Línea 2 se descartó: 13 de sus 87 meses presentaban inconsistencias (meses repetidos con valores idénticos, meses completos en cero y valores hasta 80 veces superiores a la mediana de la flota).",
     carga:
       "Finalmente, se integraron los registros procesados de las líneas 1 y 2 del Metro de Panamá en un único DataFrame, que se exportó a un archivo CSV maestro para su uso en Power BI.",
     fuentes: [
-      { nombre: "CSV Demanda Línea 1", url: "https://lix.li/QVVTN" },
-      { nombre: "CSV Demanda Línea 2", url: "https://lix.li/qVMWZF" },
-      { nombre: "CSV Ingresos tarifarios", url: "https://surl.li/eitotr" },
-      { nombre: "CSV Ingresos no tarifarios", url: "https://surl.li/fqxxxe" },
-      { nombre: "CSV Rodadura de trenes Línea 1", url: "https://surl.li/gwckuo" },],
+      { nombre: "CSV Demanda Línea 1", url: "https://www.datosabiertos.gob.pa/dataset/fc61ee7e-517c-4ea9-9404-8acd8342734e/resource/282f3fd6-c45d-4be0-92e3-0a6574007298/download/demanda-de-usuarios-a-agosto-2026-linea-1.csv" },
+      { nombre: "CSV Demanda Línea 2", url: "https://www.datosabiertos.gob.pa/dataset/fc61ee7e-517c-4ea9-9404-8acd8342734e/resource/e61f93cd-bbd8-4fa5-95e9-39ec98308590/download/demanda-de-usuarios-a-agosto-2026-linea-2.csv" },
+      { nombre: "CSV Ingresos tarifarios", url: "https://www.datosabiertos.gob.pa/dataset/193f3fc5-6b26-4152-844a-dcf4d3c0ddb9/resource/9d0ca1d4-ee05-42fe-b873-d3dabd49e9f3/download/ingresos-tarifarios-mpsa-2017-2026.csv" },
+      { nombre: "CSV Ingresos no tarifarios", url: "https://www.datosabiertos.gob.pa/dataset/ae59ba1a-e5c3-45d6-a131-de398016ba5e/resource/61abcf0d-79d5-4ba7-9ade-02cba0ac01c1/download/ingresos-no-tarifarios-2018-a-agosto-2026.csv" },
+      { nombre: "CSV Rodadura de trenes Línea 1", url: "https://www.datosabiertos.gob.pa/dataset/5d9d20ed-cc68-434a-bf79-32999f2cb230/resource/1016d922-fe46-40af-87a4-366f2f562119/download/rodadura-de-trenes-de-2018-a-octubre-2026-linea-1.csv" },
+    ],
+    incidencias: [
+      { estado: "corregida", hallazgo: "Año incorrecto en el período de agosto de 2021", tratamiento: "Se corrigió el año a partir de la secuencia de períodos del archivo." },
+      { estado: "corregida", hallazgo: "Fila duplicada en una de las series", tratamiento: "Se eliminó el duplicado exacto." },
+      { estado: "corregida", hallazgo: "Kilometraje negativo en un tren (primera ocurrencia)", tratamiento: "Un kilometraje negativo no existe físicamente; se trató como dato ausente." },
+      { estado: "corregida", hallazgo: "Kilometraje negativo en un tren (segunda ocurrencia)", tratamiento: "Mismo criterio que el anterior." },
+      { estado: "documentada", hallazgo: "Notas de crédito en ingresos (montos negativos)", tratamiento: "Se conservaron: son ajustes contables reales, no errores de captura." },
+      { estado: "documentada", hallazgo: "Septiembre y noviembre de 2020 con los 26 trenes idénticos", tratamiento: "Uno de los dos meses parece copiado del otro, pero no se puede saber cuál. Se conservaron y se hizo una prueba de sensibilidad." },
+      { estado: "documentada", hallazgo: "Agosto y noviembre de 2025 con los 26 trenes idénticos", tratamiento: "Mismo caso. Se conservaron y se registraron." },
+      { estado: "documentada", hallazgo: "Falta diciembre de 2025 en el kilometraje", tratamiento: "No se inventó. En Power BI los gráficos anuales con kilómetros se limitan a 2024." },
+    ],
     codigoPandas: `import pandas as pd
+      # Lectura del archivo omitiendo el encabezado institucional.
+      # dtype=str: todo entra como texto y se convierte después, de forma controlada.
+      df = pd.read_csv(ruta, sep=';', skiprows=fila_inicio, header=None, encoding='latin-1', dtype=str)`,
+    codigoExtraccion: `def obtener(archivo):
+    ruta = os.path.join(CARPETA_DATOS, archivo)
+    url = URLS.get(archivo)
+    if url:
+        try:
+            respuesta = requests.get(url, headers=HEADERS, timeout=30)
+            if respuesta.status_code == 200 and respuesta.content:
+                with open(ruta, 'wb') as f:
+                    f.write(respuesta.content)
+                return ruta
+            registrar('Descarga', f"{archivo}: el portal respondió {respuesta.status_code}. Se usa la copia local.")
+        except requests.RequestException:
+            registrar('Descarga', f"{archivo}: no se pudo conectar al portal. Se usa la copia local.")
+    if not os.path.exists(ruta):
+        raise FileNotFoundError(archivo)
+    return ruta`,
+    pasosTransformacion: [
+  {
+      titulo: "05.1 Corrección de períodos fuera de orden:",
+      descripcion:
+        "Algunos archivos traen un período con el año equivocado. En el de ingresos tarifarios aparece «ago-21» entre jul-17 y sep-17, lo que inflaba 2021 y dejaba 2017 con 11 meses. La función detecta el mes que rompe la secuencia y corrige el año.",
+      puntos: [
+        { termino: "previa.month % 12 + 1", texto: "Calcula el mes que debería seguir al anterior." },
+        { termino: "actual.year != anio_esperado", texto: "Detecta un mes correcto con el año equivocado." },
+        { termino: "registrar(...)", texto: "Deja constancia de cada corrección en el informe de validación." },
+              ],
+      codigo: `def corregir_periodos_fuera_de_orden(df, fuente):
+      fechas = df[0].apply(periodo_a_fecha).tolist()
+      for i in range(1, len(fechas)):
+          previa, actual = fechas[i - 1], fechas[i]
+          mes_esperado = previa.month % 12 + 1
+          anio_esperado = previa.year + (1 if previa.month == 12 else 0)
+          if actual.month == mes_esperado and actual.year != anio_esperado:
+              registrar(fuente, f"Período '{df.iloc[i, 0]}' rompe la secuencia tras '{df.iloc[i-1, 0]}'. Se corrige a {anio_esperado}.")
+              fechas[i] = pd.Timestamp(year=anio_esperado, month=mes_esperado, day=1)
+      df['Fecha'] = fechas
+      return df`,
+  },
+  {
+      titulo: "05.2 Limpieza de montos y kilómetros:",
+      descripcion:
+        "Las fuentes traen los números como texto: montos con símbolo y comas («B/. 2,952,344.00») y kilómetros donde el punto es separador de miles («9.844» significa 9,844). Dos funciones los convierten a número. La regla de los kilómetros está pensada para esta fuente, donde las cifras mensuales son de miles.",
+      puntos: [
+        { termino: ".replace('B/.', '').replace(',', '')", texto: "Quita el símbolo de moneda y las comas de miles." },
+        { termino: "re.match(r'^-?\\d+\\.\\d{3}$', valor)", texto: "Detecta un punto seguido de exactamente tres dígitos: aquí es separador de miles, no decimal." },
+      ],
+      codigo: `def limpiar_monto(texto):
+      if pd.isna(texto): return 0.0
+      valor = str(texto).replace('B/.', '').replace(',', '').strip()
+      if valor in ('', '-'): return 0.0
+      return float(valor)
 
-# Lectura del archivo omitiendo el encabezado institucional
-df = pd.read_csv(temp_file, sep=";", skiprows=5, header=None, encoding="latin-1")`,
-    codigoExtraccion: `headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
-response = requests.get(url_descarga, headers=headers)
-
-if response.status_code != 200:
-  print(f"Error al descargar {nombre_linea}. Código: {response.status_code}")
-  return None`,
-    codigoTransformacionFechas: `
-partes = df.iloc[:, 0].astype(str).str.split('-', expand=True)
-df['Mes'] = partes[0].str.lower().map(MAPEO_MESES)
-df['Año'] = '20' + partes[1].str.strip()`,
-    codigoTransformacionEntero: `columnas_numericas = ['Días Laborables', 'Días Sábados', 'Días Feriados']
-for col in columnas_numericas:
-    df[col] = df[col].astype(str).str.replace(',', '').str.strip()
-    df[col] = pd.to_numeric(df[col], errors='coerce').fillna(0).astype(int)`,
-    codigoNuevaColumna: `df['Línea'] = numero_tramo
-df['Mes_Num'] = df['Mes'].map(MESES_A_NUMERO)
-df['Fecha'] = pd.to_datetime(df['Año'] + '-' + df['Mes_Num'] + '-01')
-df = df.drop(columns=['Mes_Num'])
-
-# Reordenamiento de columnas
-df = df[['Fecha', 'Línea', 'Mes', 'Año', 'Días Laborables', 'Días Sábados', 'Días Feriados']]`,
+      def limpiar_kilometros(texto):
+          if pd.isna(texto): return None
+          valor = str(texto).strip()
+          if valor == '': return None
+          if re.match(r'^-?\\d+\\.\\d{3}$', valor):   # '9.844' -> 9844
+              valor = valor.replace('.', '')
+          return float(valor.replace(',', ''))`,
+  },
+  {
+      titulo: "05.3 Reconstrucción del total mensual de pasajeros:",
+      descripcion:
+        "Las columnas de demanda no son totales mensuales: son promedios diarios por tipo de día. Sumarlas directamente subestimaba la demanda unas diez veces. El total del mes se reconstruye multiplicando cada promedio por la cantidad de días de ese tipo. Se verificó contra el archivo de ingresos tarifarios: para julio de 2018 el cálculo da 7,438,980 pasajeros y el archivo reporta 7,438,968.",
+      puntos: [
+        { termino: "Prom_Laborable × Dias_Laborables", texto: "Promedio diario de un día laborable por los días laborables del mes." },
+        { termino: "Prom_Feriado × Dias_Domingos", texto: "La columna «feriado» corresponde a domingos y feriados, por eso se multiplica por esos días." },
+      ],
+      codigo: `df['Pasajeros_Estimados'] = (
+      df['Prom_Laborable'] * df['Dias_Laborables'] +
+      df['Prom_Sabado'] * df['Dias_Sabados'] +
+      df['Prom_Feriado'] * df['Dias_Domingos'])`,
+    },],
     codigoGuardado: `df_maestro = pd.concat([df_l1, df_l2], ignore_index=True)
 archivo_salida = os.path.join(BASE_DIR, 'demanda_metro_maestro.csv')
 df_maestro.to_csv(archivo_salida, index=False, encoding='utf-8')`,
-    enlacePython:"https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-datos/etl-metro.py",
-    enlaceCSVmaestro:"https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-datos/demanda_metro_maestro.csv",
+    enlacePython:"https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-datos/etl-metro-v2.py",
+    enlaceCSV:"https://github.com/HaroldTrabajo-BI/Proyectos-BI/tree/main/proyecto-datos/procesado",
 
   },
   {
@@ -539,7 +602,7 @@ function DetalleTrabajo() {
 
                 <section className="bloque-ficha">
                   <h2>03. Justificación técnica</h2>
-                  <p>Para este pipeline se seleccionó un stack enfocado en rendimiento y flexibilidad para grandes volúmenes de registros tabulares:</p>
+                  <p>Se seleccionó un stack simple y reproducible, adecuado para archivos CSV de tamaño moderado con formatos irregulares:</p>
                   
                   <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                     <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3" }}>
@@ -547,7 +610,7 @@ function DetalleTrabajo() {
                     </div>
 
                     <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3" }}>
-                      <strong>Pandas:</strong> Esencial para la manipulación de DataFrames, normalización de columnas y la unificación de los registros.
+                      <strong>Pandas:</strong> Limpieza y normalización de columnas, reconstrucción del total mensual de pasajeros y validación de las series.
                     </div>
                   </div>
 
@@ -563,7 +626,7 @@ function DetalleTrabajo() {
                     boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"}}>
 
                     <div style={{ color: "#94A3B8", marginBottom: "0.5rem", fontSize: "0.75rem", borderBottom: "1px solid #334155", paddingBottom: "0.3rem" }}>
-                      🐍 etl-metro.py (Pandas)
+                      🐍 etl_metro_v2.py (Pandas)
                     </div>
                     <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
                       <code>{trabajo.codigoPandas}</code>
@@ -573,7 +636,7 @@ function DetalleTrabajo() {
 
                 <section className="bloque-ficha">
                     <h2>04. Descarga de los datos</h2>
-                    <p>Se utilizó la biblioteca Requests para realizar solicitudes HTTP y obtener los archivos CSV publicados en la fuente oficial.</p>
+                    <p>Se utilizó la biblioteca Requests para descargar los archivos CSV publicados en la fuente oficial. Si el portal no responde, el script usa la copia local y deja registrado el motivo, en lugar de detenerse.</p>
                     
                     <div style={{ fontSize: "0.8rem", color: "#64748B", marginTop: "0.75rem", marginBottom: "0.5rem" }}>
                       Biblioteca utilizada: Python · Requests
@@ -585,7 +648,11 @@ function DetalleTrabajo() {
                       </div>
 
                       <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}>
-                        <strong>status_code != 200:</strong> Valida que la conexión HTTP sea exitosa antes de intentar procesar el archivo, evitando caídas inesperadas del pipeline.
+                        <strong>status_code == 200:</strong> Solo guarda el archivo si el portal responde bien y trae contenido; de lo contrario no sobrescribe nada.
+                      </div>
+
+                      <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}>
+                        <strong>Respaldo local:</strong> Si la descarga falla, usa la copia de la carpeta datos y lo registra en el informe de validación. Si tampoco hay copia, se detiene con un error claro.
                       </div>
                     </div>
 
@@ -610,87 +677,51 @@ function DetalleTrabajo() {
 
                 <section className="bloque-ficha">
                   <h2>05. Transformación y limpieza de datos</h2>
-                  <p>Mediante Pandas se realizan diferentes operaciones:</p>
+                  <p>Mediante Pandas se aplican tres operaciones a las fuentes:</p>
 
-                    <div style={{ marginTop: "1.25rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                      <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}>
-                        <h3>05.1 Separación y estandarización de fechas:</h3> Este paso transforma la columna de fecha original en dos columnas independientes: Mes y Año.
-                        <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#475569", display: "flex", flexDirection: "column", gap: "0.5rem", fontSize: "0.9rem", marginTop: "0.5rem" }}>
-                          <li><strong>df.iloc[ : , 0 ]</strong> Selecciona la primera columna del DataFrame.</li>
-                          <li><strong>.astype(str)</strong> Convierte los valores a texto.</li>
-                          <li><strong>.str.split('-', expand=True)</strong> Divide el contenido utilizando el guion.</li>
-                          <li><strong>.map(MAPEO_MESES)</strong> Sustituye abreviaturas por nombres completos.</li>
-                        </ul>
-                        
-                        <div style={{ background: "#0F172A", color: "#E2E8F0", padding: "1.25rem", borderRadius: "8px", marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.85rem", overflowX: "auto" }}>
-                          <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
-                            <code>{trabajo.codigoTransformacionFechas}</code>
-                          </pre>
-                        </div>
+                  {trabajo.pasosTransformacion.map((paso) => (
+                    <div
+                      key={paso.titulo}
+                      style={{ marginTop: "1.25rem", background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}
+                    >
+                      <h3>{paso.titulo}</h3> {paso.descripcion}
+
+                      <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#475569", display: "flex", flexDirection: "column", gap: "0.5rem", fontSize: "0.9rem", marginTop: "0.5rem" }}>
+                        {paso.puntos.map((punto) => (
+                          <li key={punto.termino}><strong>{punto.termino}</strong> {punto.texto}</li>
+                        ))}
+                      </ul>
+
+                      <div style={{ background: "#0F172A", color: "#E2E8F0", padding: "1.25rem", borderRadius: "8px", marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.85rem", overflowX: "auto" }}>
+                        <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
+                          <code>{paso.codigo}</code>
+                        </pre>
                       </div>
                     </div>
-
-                    <div style={{ marginTop: "1.25rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                      <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}>
-                        <h3>05.2 Limpieza y conversión de valores numéricos:</h3> Estandariza las columnas de demanda eliminando comas y convirtiéndolas a enteros.
-                        
-                        <div style={{ background: "#0F172A", color: "#E2E8F0", padding: "1.25rem", borderRadius: "8px", marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.85rem", overflowX: "auto" }}>
-                          <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
-                            <code>{trabajo.codigoTransformacionEntero}</code>
-                          </pre>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={{ marginTop: "1.25rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                      <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}>
-                        <h3>05.3 Incorporación de columnas y creación de fecha:</h3> Incorpora un identificador de línea y genera una columna de fecha en formato datetime.
-                        
-                        <div style={{ background: "#0F172A", color: "#E2E8F0", padding: "1.25rem", borderRadius: "8px", marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.85rem", overflowX: "auto" }}>
-                          <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
-                            <code>{trabajo.codigoNuevaColumna}</code>
-                          </pre>
-                        </div>
-                      </div>
-                    </div>
+                  ))}
                 </section>
 
                 <section className="bloque-ficha">
-                  <h2>06. Consolidación y exportación de datos</h2>
-                  <p>{trabajo.carga}</p>
-
-                  <ul style={{ margin: 0, paddingLeft: "1.25rem", color: "#475569", display: "flex", flexDirection: "column", gap: "0.5rem", fontSize: "0.9rem", marginTop: "0.5rem" }}>
-                    <li><strong>os.path.join(BASE_DIR, ...)</strong> Construye la ruta de salida a partir de la ubicación del script, para que el archivo se guarde siempre en el mismo lugar sin importar desde dónde se ejecute.</li>
-                    <li><strong>pd.concat()</strong> Combina los DataFrames verticalmente.</li>
-                    <li><strong>to_csv()</strong> Exporta el DataFrame maestro resultante.</li>
+                  <h3>06. Consolidación y exportación de datos</h3>
+                  <p>
+                    Finalmente, el script exporta cuatro tablas listas para Power BI, una por
+                    cada tema (demanda, ingresos tarifarios, ingresos no tarifarios y
+                    kilometraje), más el informe de validación. Se mantienen separadas porque
+                    cada una tiene una granularidad distinta y en el modelo se relacionan
+                    mediante una tabla de calendario.
+                  </p>
+                  <ul>
+                    <li><strong>os.path.join(BASE_DIR, ...)</strong> Construye la ruta de salida a partir de la ubicación del script, para que los archivos se guarden siempre en el mismo lugar.</li>
+                    <li><strong>to_csv()</strong> Exporta cada tabla con codificación UTF-8.</li>
                   </ul>
 
-                  <div style={{ background: "#0F172A", color: "#E2E8F0", padding: "1.25rem", borderRadius: "8px", marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.85rem", overflowX: "auto" }}>
-                    <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
-                      <code>{trabajo.codigoGuardado}</code>
-                    </pre>
-                  </div>
-
-                  <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-  
-                    <a
-                      href={trabajo.enlacePython}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "#2563EB", textDecoration: "none", fontWeight: "500" }}
-                    >
-                      <span>💻</span> Ver código fuente en Python ↗
+                  <div style={{ display: "flex", flexDirection: "column", gap: "10px", marginTop: "16px" }}>
+                    <a href={trabajo.enlacePython} target="_blank" rel="noopener noreferrer">
+                      💻 Ver código fuente en Python ↗
                     </a>
-
-                    <a
-                      href={trabajo.enlaceCSVmaestro}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "#2563EB", textDecoration: "none", fontWeight: "500" }}
-                    >
-                      <span>📊</span> CSV Maestro Consolidado ↗
+                    <a href={trabajo.enlaceCSV} target="_blank" rel="noopener noreferrer">
+                      📁 Ver carpeta de archivos consolidados ↗
                     </a>
-
                   </div>
                 </section>
               </>
