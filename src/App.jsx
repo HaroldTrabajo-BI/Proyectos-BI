@@ -175,8 +175,7 @@ df_maestro.to_csv(archivo_salida, index=False, encoding='utf-8')`,
       "Cruzar demanda, kilómetros e ingresos para medir pasajeros por kilómetro, ingreso por pasajero y dependencia del ingreso no tarifario, validando los resultados contra las tarifas oficiales.",
     titulo: "Eficiencia operativa y financiera",
     objetivo:
-      "Construir un informe interactivo en Power BI a partir de las fuentes consolidadas por el ETL, para analizar la evolución de la demanda, el aprovechamiento del servicio (pasajeros por kilómetro) y el desempeño financiero (ingreso por pasajero y peso del ingreso no tarifario), validando los resultados contra las tarifas oficiales."+ 
-      "visualizar indicadores, identificar tendencias y facilitar la interpretación de resultados.",
+      "Construir un informe interactivo en Power BI a partir de las fuentes consolidadas por el ETL, para analizar la evolución de la demanda, el aprovechamiento del servicio (pasajeros por kilómetro) y el desempeño financiero (ingreso por pasajero y peso del ingreso no tarifario), validando los resultados contra las tarifas oficiales.",
     
     capturas: [
         {
@@ -783,11 +782,11 @@ function DetalleTrabajo() {
                       />
                     </div>
 
-                    <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1.1rem", color: "#d7d7d7" }}>Vista filtro por mes</h3>
-                    {/*IMAGEN DEL DASHBOARD Vista Filtro por mes*/}
+                    <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1.1rem", color: "#d7d7d7" }}>Vista filtro por ingreso</h3>
+                    {/*IMAGEN DEL DASHBOARD Vista Filtro por ingreso*/}
                     <div style={{ marginBottom: "1.25rem", borderRadius: "8px", overflow: "hidden", border: "1px solid #334155" }}>
                       <img 
-                        src={`${import.meta.env.BASE_URL}reporte-metro/VistaFiltroMes.png`}
+                        src={`${import.meta.env.BASE_URL}reporte-metro/VistaIngresos.png`}
                         alt="Vista previa del dashboard" 
                         style={{ width: "100%", height: "auto", display: "block" }} 
                       />
@@ -833,162 +832,138 @@ function DetalleTrabajo() {
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                977 millones de pasajeros
+                                1.016 millones de pasajeros
                             </strong>
 
                             <p>
-                                Pasajeros registrados entre 2018 y 2026. La Línea 2 inició operaciones en 2019, por lo que sus datos comienzan ese año.
+                                Pasajeros estimados de ambas líneas entre 2018 y 2026 (año parcial). La Línea 2 inició operaciones en 2019, por lo que sus datos comienzan ese año.
                             </p>
                         </article>
                         {/* Segunda tarjeta */}
                         <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
-                                COMPARACIÓN POR LÍNEA
+                                EFECTO DE LA PANDEMIA
                             </span>
 
                             <h3>
-                                ¿Cuál de las dos líneas concentra mayor demanda?
+                                ¿Cuánto cayó la demanda en 2020 y cuánto cayó el servicio?
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                Línea 1
+                                −61% de pasajeros, −19% de kilómetros
                             </strong>
 
                             <p>
-                                La Línea 1 concentra el 67.2% de la demanda acumulada, con 45,467,189 pasajeros registrados entre 2019 y agosto de 2026, 
-                                superando a la Línea 2, que representa el 36.7%. Esta diferencia evidencia una mayor utilización de la Línea 1 durante los 
-                                años analizados, manteniendo una demanda superior en cada uno de los períodos comparables.
+                                En la Línea 1 los pasajeros bajaron de 101,5 a 39,6 millones, mientras los kilómetros recorridos bajaron de 3,05 a 2,46 millones. El servicio siguió operando casi completo con mucha menos gente: los pasajeros por kilómetro pasaron de 33 a 16.
                             </p>
                         </article>
                         {/* Tercera tarjeta */}
                         <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
-                                MAYOR DEMANDA ANUAL
+                                RECUPERACIÓN
                             </span>
 
                             <h3>
-                                ¿En qué año se registró la mayor demanda?
+                                ¿Recuperó la Línea 1 su demanda de antes de la pandemia?
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                2024
+                                Casi: 86% del nivel de 2019
                             </strong>
 
                             <p>
-                                11,456,119 pasajeros, el año con mayor demanda del periodo analizado. 
-                                Sumó 8,194,366 usuarios en la Línea 1 y 3,261,753 en la Línea 2. Esto 
-                                podría estar relacionado, en parte, con la Jornada Mundial de la Juventud (JMJ), 
-                                celebrada en Panamá durante enero.
+                                En 2024 la Línea 1 movió 87,7 millones de pasajeros frente a 101,5 millones en 2019. Los pasajeros por kilómetro llegaron a 31, frente a 33 en 2019.
                             </p>
                                 
                         </article>
                         {/* Cuarta tarjeta */}
                         <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
-                                CAÍDA 2020 VS 2019
+                                AÑO 2025
                             </span>
 
                             <h3>
-                                ¿Hubo períodos de disminución o recuperación?
+                                ¿Cómo se comportó la demanda de la Línea 1 en 2025?
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                -53.9%
+                                85,8 millones, −2,2% frente a 2024
                             </strong>
 
                             <p>
-                                La demanda de pasajeros experimentó una fuerte reducción en 2020, coincidiendo con el período de la pandemia de COVID-19. 
-                                A partir de 2021 se observa una recuperación progresiva, alcanzando en 2024 un volumen cercano al registrado antes de la pandemia. 
-                                En 2025 se presentó una ligera disminución del 1.75%.
+                                La demanda se mantuvo estable. Al archivo de kilómetros de 2025 le falta diciembre, por lo que la eficiencia de ese año se compara solo con meses completos.
                             </p>
                         </article>
                         {/* Quinta tarjeta */}
                         <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
-                                COMPORTAMIENTO MENSUAL
+                                INGRESOS NO TARIFARIOS
                             </span>
 
                             <h3>
-                                ¿Se observa un comportamiento particular durante determinados meses?
+                                ¿Qué parte de los ingresos propios no depende de los pasajes?
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                Diciembre, Enero y Febrero
+                                3,9%
                             </strong>
 
                             <p>
-                                El análisis histórico muestra que diciembre registra los mayores niveles de demanda, manteniendo este comportamiento durante todos los 
-                                años completos entre 2021 y 2025. Esto podría estar relacionado con las fiestas de fin de año, las compras y otras actividades propias de 
-                                la temporada. Por otro lado, enero y febrero presentan una menor cantidad de pasajeros, posiblemente debido a las vacaciones escolares y 
-                                universitarias, que reducen los desplazamientos habituales. Estos resultados permiten identificar variaciones en el uso del Metro a lo largo 
-                                del año y reconocer los períodos de mayor demanda. Para la operación, esto implica que el refuerzo de frecuencia y personal debería concentrarse
-                                 en diciembre, mientras enero y febrero permiten programar mantenimiento con menor 
-                                 impacto en los usuarios.
+                                Los ingresos no tarifarios suman 16,7 millones frente a 409,4 millones de los tarifarios. Son ingresos propios del sistema y no incluyen subsidios.
                             </p>
                         </article>
                         {/* Sexta tarjeta */}
                         <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
-                                TIPO DE JORNADA
+                                PUBLICIDAD
                             </span>
 
                             <h3>
-                                ¿Qué diferencias existen entre sábados y feriados?
+                                ¿Qué rubro domina los ingresos no tarifarios?
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                Sábados tienen mayor demanda que feriados
+                                Publicidad: cerca del 60%
                             </strong>
 
                             <p>
-                                Los registros históricos muestran que los sábados concentran un mayor volumen acumulado de pasajeros. Entre 2018 y agosto de 2026 se contabilizaron 
-                                27,894,580 pasajeros los sábados, frente a 13,600,594 durante los días feriados, lo que representa una diferencia de aproximadamente 14.3 millones de 
-                                pasajeros. Este comportamiento podría estar relacionado con que los sábados se mantienen actividades laborales, comerciales y educativas, mientras que 
-                                los feriados suelen destinarse al descanso, paseos y actividades recreativas. También influye la mayor cantidad de sábados en el calendario en comparación 
-                                con los días feriados.
+                                En 2025 aportó 1,38 millones de los 2,31 millones no tarifarios. En 2026 su promedio mensual es un 22% mayor que el de 2025 (se compara por promedio porque 2026 está incompleto).
                             </p>
                         </article>
                         {/* Séptima tarjeta */}
                         <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
-                                IMPACTO DE LA LÍNEA 2
+                                VALIDACIÓN CON TARIFAS
                             </span>
 
                             <h3>
-                                ¿La apertura de la Línea 2 influyó en el aumento de pasajeros de la Línea 1?
+                                ¿Qué confirma que los datos están bien reconstruidos?
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                Definitivamente sí
+                                El salto de mayo de 2019
                             </strong>
 
                             <p>
-                                Durante 2019, la Línea 1 registró un incremento del 15.78% en su demanda respecto a 2018. Al comparar los mismos meses, se observa que el crecimiento 
-                                fue mayor después de la apertura de la Línea 2, pasando de un 5.7% antes de su inauguración a un 19.2% durante los meses posteriores.
+                                El ingreso por pasajero sube cuando la Línea 2 empieza a cobrar B/. 0,50 (decreto 91/2019), frente a B/. 0,35 de la Línea 1 (decreto 367/2014). Se mide por entrada registrada, por eso un transbordo cuenta dos veces.
                             </p>
                         </article>
                         {/* Octava tarjeta */}
                         <article className="tarjeta-hallazgo">
                             <span className="etiqueta-hallazgo">
-                                COMBUSTIBLE Y DEMANDA
+                                CAJEROS AUTOMÁTICOS
                             </span>
 
                             <h3>
-                                ¿Qué relación existe entre las variaciones del precio de los combustibles y la demanda del Metro?
+                                ¿Qué pasó con los ingresos por cajeros en 2026?
                             </h3>
 
                             <strong className="valor-hallazgo">
-                                Sin relación consistente
+                                Casi 4 veces el total de 2025
                             </strong>
 
                             <p>
-                                El análisis de los precios de la gasolina de 91 y 95 octanos, así como del diésel, permite identificar diferentes comportamientos en comparación 
-                                con la demanda de pasajeros del Metro de Panamá. Durante 2020, la disminución de los combustibles coincidió con una fuerte caída en la cantidad de 
-                                pasajeros, en un período marcado por la pandemia. Posteriormente, entre 2021 y 2022, el aumento de los precios coincidió con la recuperación de la 
-                                demanda. Sin embargo, durante 2023 y 2024 los combustibles registraron reducciones, mientras que la cantidad de pasajeros continuó creciendo. 
-                                En 2026 también se observaron incrementos importantes en los precios, aunque la demanda presentó variaciones a lo largo de los meses. En conjunto, 
-                                el precio del combustible no funciona como predictor confiable de la demanda del Metro: los períodos en que ambos coincidieron se explican mejor 
-                                por la pandemia y la recuperación posterior que por el precio en sí.
+                                De enero a agosto de 2026 suman 1,27 millones, frente a 335 mil en todo 2025. El aumento aparece como escalones mensuales repetidos. Se conservó el dato y la causa no está confirmada.
                             </p>
                         </article>
 
