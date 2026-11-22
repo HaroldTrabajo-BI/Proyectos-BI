@@ -587,7 +587,7 @@ function DetalleTrabajo() {
                         href={fuente.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "#2563EB", textDecoration: "none", fontWeight: "500" }}
+                        style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "var(--acero-texto)", textDecoration: "none", fontWeight: "500" }}
                       >
                         <span>📁</span> {fuente.nombre} ↗
                       </a>
@@ -604,17 +604,17 @@ function DetalleTrabajo() {
                   <p>Se seleccionó un stack simple y reproducible, adecuado para archivos CSV de tamaño moderado con formatos irregulares:</p>
                   
                   <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                    <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3" }}>
+                    <div style={{ background: "var(--fondo)", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid var(--acero)" }}>
                       <strong>Python:</strong> Lenguaje principal para la automatización del script y la gestión del flujo completo.
                     </div>
 
-                    <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3" }}>
+                    <div style={{ background: "var(--fondo)", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid var(--acero)" }}>
                       <strong>Pandas:</strong> Limpieza y normalización de columnas, reconstrucción del total mensual de pasajeros y validación de las series.
                     </div>
                   </div>
 
                   <div style={{ 
-                    background: "#0F172A", 
+                    background: "var(--marino-oscuro)", 
                     color: "#E2E8F0", 
                     padding: "1.25rem", 
                     borderRadius: "8px", 
@@ -624,7 +624,7 @@ function DetalleTrabajo() {
                     overflowX: "auto",
                     boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"}}>
 
-                    <div style={{ color: "#94A3B8", marginBottom: "0.5rem", fontSize: "0.75rem", borderBottom: "1px solid #334155", paddingBottom: "0.3rem" }}>
+                    <div style={{ color: "#94A3B8", marginBottom: "0.5rem", fontSize: "0.75rem", borderBottom: "1px solid var(--marino-hover)", paddingBottom: "0.3rem" }}>
                       🐍 etl_metro_v2.py (Pandas)
                     </div>
                     <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
@@ -642,21 +642,21 @@ function DetalleTrabajo() {
                     </div>
 
                     <div style={{ marginTop: "1.25rem", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-                      <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}>
+                      <div style={{ background: "var(--fondo)", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid var(--acero)", fontSize: "0.9rem" }}>
                         <strong>User-Agent:</strong> Establece una cabecera que identifica la solicitud HTTP con información similar a la de un navegador web.
                       </div>
 
-                      <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}>
+                      <div style={{ background: "var(--fondo)", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid var(--acero)", fontSize: "0.9rem" }}>
                         <strong>status_code == 200:</strong> Solo guarda el archivo si el portal responde bien y trae contenido; de lo contrario no sobrescribe nada.
                       </div>
 
-                      <div style={{ background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}>
+                      <div style={{ background: "var(--fondo)", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid var(--acero)", fontSize: "0.9rem" }}>
                         <strong>Respaldo local:</strong> Si la descarga falla, usa la copia de la carpeta datos y lo registra en el informe de validación. Si tampoco hay copia, se detiene con un error claro.
                       </div>
                     </div>
 
                     <div style={{ 
-                      background: "#0F172A", 
+                      background: "var(--marino-oscuro)", 
                       color: "#E2E8F0", 
                       padding: "1.25rem", 
                       borderRadius: "8px",
@@ -665,7 +665,7 @@ function DetalleTrabajo() {
                       fontSize: "0.85rem",
                       overflowX: "auto",
                       boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"}}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem", fontSize: "0.75rem", borderBottom: "1px solid #334155", paddingBottom: "0.3rem", color: "#94A3B8" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem", fontSize: "0.75rem", borderBottom: "1px solid var(--marino-hover)", paddingBottom: "0.3rem", color: "#94A3B8" }}>
                         <span>🐍 Biblioteca Requests</span>
                       </div>
                       <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
@@ -681,7 +681,7 @@ function DetalleTrabajo() {
                   {trabajo.pasosTransformacion.map((paso) => (
                     <div
                       key={paso.titulo}
-                      style={{ marginTop: "1.25rem", background: "#F9FAFB", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid #9ab7d3", fontSize: "0.9rem" }}
+                      style={{ marginTop: "1.25rem", background: "var(--fondo)", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid var(--acero)", fontSize: "0.9rem" }}
                     >
                       <h3>{paso.titulo}</h3> {paso.descripcion}
 
@@ -691,7 +691,7 @@ function DetalleTrabajo() {
                         ))}
                       </ul>
 
-                      <div style={{ background: "#0F172A", color: "#E2E8F0", padding: "1.25rem", borderRadius: "8px", marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.85rem", overflowX: "auto" }}>
+                      <div style={{ background: "var(--marino-oscuro)", color: "#E2E8F0", padding: "1.25rem", borderRadius: "8px", marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.85rem", overflowX: "auto" }}>
                         <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
                           <code>{paso.codigo}</code>
                         </pre>
@@ -739,7 +739,7 @@ function DetalleTrabajo() {
                   <h2>02. Herramientas utilizadas</h2>
                   <div className="etiquetas" style={{ marginTop: "0.75rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
                     {trabajo.herramientas.map((herramienta) => (
-                      <span key={herramienta} style={{ background: "#E2E8F0", padding: "0.4rem 0.8rem", borderRadius: "6px", fontSize: "0.85rem", fontWeight: "500", color: "#1E293B" }}>
+                      <span key={herramienta} style={{ background: "var(--acero-claro)", padding: "0.4rem 0.8rem", borderRadius: "6px", fontSize: "0.85rem", fontWeight: "500", color: "var(--marino)" }}>
                         {herramienta}
                       </span>
                     ))}
@@ -753,10 +753,10 @@ function DetalleTrabajo() {
                   <p>Se presenta una vista previa del reporte desarrollado en Power BI, donde se muestran los principales indicadores, gráficos y visualizaciones del análisis. Asimismo, se proporciona acceso al archivo PBIX para su descarga y exploración en Power BI Desktop, permitiendo consultar los filtros, las visualizaciones y el modelo de datos asociado:</p>
 
                   <div style={{ 
-                    background: "#0F172A", 
+                    background: "var(--marino)", 
                     borderRadius: "16px", 
                     padding: "1.5rem", 
-                    border: "1px solid #1E293B", 
+                    border: "1px solid var(--marino-hover)", 
                     color: "#F8FAFC", 
                     marginTop: "1rem",
                     boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)"}}>
@@ -764,7 +764,7 @@ function DetalleTrabajo() {
                     
 
                     {/*IMAGEN DEL DASHBOARD Vista General*/}
-                    <div style={{ marginBottom: "1.25rem", borderRadius: "8px", overflow: "hidden", border: "1px solid #334155" }}>
+                    <div style={{ marginBottom: "1.25rem", borderRadius: "8px", overflow: "hidden", border: "1px solid var(--marino-hover)" }}>
                       <img 
                         src={`${import.meta.env.BASE_URL}reporte-metro/VistaGeneral.png`}
                         alt="Vista previa del dashboard" 
@@ -774,7 +774,7 @@ function DetalleTrabajo() {
 
                     <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1.1rem", color: "#d7d7d7" }}>Vista filtro por año</h3>
                     {/*IMAGEN DEL DASHBOARD Vista Filtro por año*/}
-                    <div style={{ marginBottom: "1.25rem", borderRadius: "8px", overflow: "hidden", border: "1px solid #334155" }}>
+                    <div style={{ marginBottom: "1.25rem", borderRadius: "8px", overflow: "hidden", border: "1px solid var(--marino-hover)" }}>
                       <img 
                         src={`${import.meta.env.BASE_URL}reporte-metro/VistaFiltroAnio.png`}
                         alt="Vista previa del dashboard" 
@@ -784,7 +784,7 @@ function DetalleTrabajo() {
 
                     <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1.1rem", color: "#d7d7d7" }}>Vista filtro por ingreso</h3>
                     {/*IMAGEN DEL DASHBOARD Vista Filtro por ingreso*/}
-                    <div style={{ marginBottom: "1.25rem", borderRadius: "8px", overflow: "hidden", border: "1px solid #334155" }}>
+                    <div style={{ marginBottom: "1.25rem", borderRadius: "8px", overflow: "hidden", border: "1px solid var(--marino-hover)" }}>
                       <img 
                         src={`${import.meta.env.BASE_URL}reporte-metro/VistaIngresos.png`}
                         alt="Vista previa del dashboard" 
@@ -798,7 +798,7 @@ function DetalleTrabajo() {
                         href={trabajo.pbixUrl}
                         target="_blank" 
                         rel="noopener noreferrer" 
-                        style={{ background: "#2563EB", color: "#fff", padding: "0.6rem 1.2rem", borderRadius: "8px", textDecoration: "none", fontWeight: "600", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
+                        style={{ background: "var(--dorado)", color: "var(--marino)", padding: "0.6rem 1.2rem", borderRadius: "8px", textDecoration: "none", fontWeight: "600", fontSize: "0.85rem", display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
                       >
                         Descargar archivo .pbix 📁
                       </a>
@@ -996,7 +996,7 @@ function DetalleTrabajo() {
                   <h2>Herramientas y tecnologías</h2>
                   <div className="etiquetas" style={{ marginTop: "0.75rem", display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
                     {trabajo.herramientas.map((herramienta) => (
-                      <span key={herramienta} style={{ background: "#E2E8F0", padding: "0.4rem 0.8rem", borderRadius: "6px", fontSize: "0.85rem", fontWeight: "500", color: "#1E293B" }}>
+                      <span key={herramienta} style={{ background: "var(--acero-claro)", padding: "0.4rem 0.8rem", borderRadius: "6px", fontSize: "0.85rem", fontWeight: "500", color: "var(--marino)" }}>
                         {herramienta}
                       </span>
                     ))}
@@ -1010,16 +1010,16 @@ function DetalleTrabajo() {
           {esMetro && (
             <aside>
               <div style={{ 
-                background: "#0F172A", 
-                border: "1px solid #1E293B", 
+                background: "var(--marino)", 
+                border: "1px solid var(--marino-hover)", 
                 borderRadius: "16px", 
                 padding: "1.5rem", 
                 color: "#F8FAFC",
                 boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)",
                 fontSize: "0.85rem"
               }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem", borderBottom: "1px solid #1E293B", paddingBottom: "1rem" }}>
-                  <div style={{ width: "40px", height: "40px", borderRadius: "8px", overflow: "hidden", border: "1px solid #38BDF8", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(56, 189, 248, 0.1)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem", borderBottom: "1px solid var(--marino-hover)", paddingBottom: "1rem" }}>
+                  <div style={{ width: "40px", height: "40px", borderRadius: "8px", overflow: "hidden", border: "1px solid #9DB9D8", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(85, 126, 166, 0.1)" }}>
                     <img src="tren.png" alt="Icono Tren" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   </div>
                   <div>
@@ -1030,12 +1030,12 @@ function DetalleTrabajo() {
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", alignItems: "center" }}>
                   
-                  <div style={{ width: "100%", background: "#1E293B", border: "1px solid #0891B2", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(6, 182, 212, 0.15)" }}>
-                    <div style={{ display: "inline-block", background: "rgba(6, 182, 212, 0.2)", color: "#22D3EE", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+                  <div style={{ width: "100%", background: "var(--marino-oscuro)", border: "1px solid var(--acero)", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(85, 126, 166, 0.15)" }}>
+                    <div style={{ display: "inline-block", background: "rgba(85, 126, 166, 0.2)", color: "#9DB9D8", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
                       FUENTES DE DATOS
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed #06B6D4", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(6, 182, 212, 0.05)", color: "#22D3EE", flexShrink: 0 }}>
+                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed var(--acero)", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(85, 126, 166, 0.05)", color: "#9DB9D8", flexShrink: 0 }}>
                         <img src="fuente.png" alt="Icono Fuente" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       </div>
                       <div>
@@ -1045,14 +1045,14 @@ function DetalleTrabajo() {
                     </div>
                   </div>
 
-                  <div style={{ color: "#38BDF8", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px #38BDF8", margin: "0.2rem 0" }}>↓</div>
+                  <div style={{ color: "#9DB9D8", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px #9DB9D8", margin: "0.2rem 0" }}>↓</div>
 
-                  <div style={{ width: "100%", background: "#1E293B", border: "1px solid #2563EB", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(59, 130, 246, 0.15)" }}>
-                    <div style={{ display: "inline-block", background: "rgba(59, 130, 246, 0.2)", color: "#60A5FA", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+                  <div style={{ width: "100%", background: "var(--marino-oscuro)", border: "1px solid var(--acero)", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(85, 126, 166, 0.15)" }}>
+                    <div style={{ display: "inline-block", background: "rgba(85, 126, 166, 0.2)", color: "#9DB9D8", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
                       EXTRACCIÓN
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed #3B82F6", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(59, 130, 246, 0.05)", color: "#60A5FA", flexShrink: 0 }}>
+                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed var(--acero)", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(85, 126, 166, 0.05)", color: "#9DB9D8", flexShrink: 0 }}>
                         <img src="codigo.png" alt="Icono Extracción" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       </div>
                       <div>
@@ -1062,14 +1062,14 @@ function DetalleTrabajo() {
                     </div>
                   </div>
 
-                  <div style={{ color: "#34D399", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px #34D399", margin: "0.2rem 0" }}>↓</div>
+                  <div style={{ color: "#9DB9D8", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px #9DB9D8", margin: "0.2rem 0" }}>↓</div>
 
-                  <div style={{ width: "100%", background: "#1E293B", border: "1px solid #059669", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(16, 185, 129, 0.15)" }}>
-                    <div style={{ display: "inline-block", background: "rgba(16, 185, 129, 0.2)", color: "#34D399", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+                  <div style={{ width: "100%", background: "var(--marino-oscuro)", border: "1px solid var(--acero)", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(85, 126, 166, 0.15)" }}>
+                    <div style={{ display: "inline-block", background: "rgba(85, 126, 166, 0.2)", color: "#9DB9D8", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
                       TRANSFORMACIÓN
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed #10B981", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(16, 185, 129, 0.05)", color: "#34D399", flexShrink: 0 }}>
+                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed var(--acero)", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(85, 126, 166, 0.05)", color: "#9DB9D8", flexShrink: 0 }}>
                         <img src="transformacion.png" alt="Icono Transformación" style={{ width: "90%", height: "90%", objectFit: "cover" }} />
                       </div>
                       <div style={{ fontSize: "0.78rem", color: "#CBD5E1" }}>
@@ -1078,14 +1078,14 @@ function DetalleTrabajo() {
                     </div>
                   </div>
 
-                  <div style={{ color: "#FBBF24", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px #FBBF24", margin: "0.2rem 0" }}>↓</div>
+                  <div style={{ color: "var(--dorado)", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px var(--dorado)", margin: "0.2rem 0" }}>↓</div>
 
-                  <div style={{ width: "100%", background: "#1E293B", border: "1px solid #D97706", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(245, 158, 11, 0.15)" }}>
-                    <div style={{ display: "inline-block", background: "rgba(245, 158, 11, 0.2)", color: "#FBBF24", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+                  <div style={{ width: "100%", background: "var(--marino-oscuro)", border: "1px solid var(--dorado)", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(217, 179, 112, 0.15)" }}>
+                    <div style={{ display: "inline-block", background: "rgba(217, 179, 112, 0.2)", color: "var(--dorado)", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
                       VALIDACIÓN
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed #F59E0B", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(245, 158, 11, 0.05)", color: "#FBBF24", flexShrink: 0 }}>
+                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed var(--dorado)", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(217, 179, 112, 0.05)", color: "var(--dorado)", flexShrink: 0 }}>
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           <circle cx="12" cy="12" r="9" />
                           <path d="m8 12 3 3 5-6" />
@@ -1098,19 +1098,19 @@ function DetalleTrabajo() {
                     </div>
                   </div>
 
-                  <div style={{ color: "#C084FC", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px #C084FC", margin: "0.2rem 0" }}>↓</div>
+                  <div style={{ color: "#9DB9D8", fontSize: "1.2rem", fontWeight: "bold", textShadow: "0 0 8px #9DB9D8", margin: "0.2rem 0" }}>↓</div>
 
-                  <div style={{ width: "100%", background: "#1E293B", border: "1px solid #9333EA", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(168, 85, 247, 0.15)" }}>
-                    <div style={{ display: "inline-block", background: "rgba(168, 85, 247, 0.2)", color: "#C084FC", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
+                  <div style={{ width: "100%", background: "var(--marino-oscuro)", border: "1px solid var(--acero)", borderRadius: "12px", padding: "1rem", boxShadow: "0 0 15px rgba(85, 126, 166, 0.15)" }}>
+                    <div style={{ display: "inline-block", background: "rgba(85, 126, 166, 0.2)", color: "#9DB9D8", padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", textTransform: "uppercase", marginBottom: "0.75rem" }}>
                       CONSOLIDACIÓN
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed #A855F7", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(168, 85, 247, 0.05)", color: "#C084FC", flexShrink: 0 }}>
+                      <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: "1px dashed var(--acero)", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(85, 126, 166, 0.05)", color: "#9DB9D8", flexShrink: 0 }}>
                         <img src="datosFinal.png" alt="Icono Consolidación" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                       </div>
                       <div>
                         <div style={{ fontWeight: "600", color: "#E2E8F0" }}>Tablas listas para Power BI</div>
-                        <div style={{ fontSize: "0.75rem", color: "#A855F7" }}>4 CSV + informe_validacion.csv</div>
+                        <div style={{ fontSize: "0.75rem", color: "#9DB9D8" }}>4 CSV + informe_validacion.csv</div>
                       </div>
                     </div>
                   </div>
