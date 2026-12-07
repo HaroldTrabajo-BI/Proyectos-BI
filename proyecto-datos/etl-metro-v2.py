@@ -317,14 +317,14 @@ def procesar_rodadura(archivo, linea):
     df = corregir_periodos_fuera_de_orden(df, fuente)
     columnas = list(trenes.keys())
 
-    #1. Filas completamente repetidas: mismo período y mismos valores
+    #1.Filas completamente repetidas: mismo período y mismos valores
     duplicadas = df.duplicated(subset=[0] + columnas, keep='first')
     if duplicadas.any():
         for per in df.loc[duplicadas, 0].unique():
             registrar(fuente, f"Fila duplicada exacta para '{per}'. Se elimina la repetida.")
         df = df[~duplicadas].copy()
 
-    #2. Mismo período repetido con valores distintos: no se puede saber cuál
+    #2.Mismo período repetido con valores distintos: no se puede saber cuál
     #es correcto, pero dejar ambos duplicaría el mes en cualquier suma.
     repetidos = df[0][df[0].duplicated(keep=False)]
     for per in repetidos.unique():
@@ -333,7 +333,7 @@ def procesar_rodadura(archivo, linea):
                   f"valores distintos. Se conserva la primera fila.")
     df = df[~df[0].duplicated(keep='first')].copy()
 
-    #3. Meses distintos con valores idénticos en todos los trenes: sospechoso
+    #3.Meses distintos con valores idénticos en todos los trenes: sospechoso
     firma = df[columnas].astype(str).agg('|'.join, axis=1)
     repetidas = firma.duplicated(keep=False)
     if repetidas.any():
