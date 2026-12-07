@@ -1,5 +1,5 @@
 
-import { useEffect } from "react";
+import { Fragment, useEffect } from "react";
 import {
   HashRouter,
   Routes,
@@ -992,6 +992,78 @@ function VistaEnergiaSql({ trabajo }) {
   );
 }
 
+/* FLUJO DEL PROCESO ETL DEL CASO DE ESTUDIO 2 */
+
+const pasosFlujoEnergia = [
+  { etapa: "FUENTES DE DATOS", imagen: "fuente.png", titulo: "15 archivos CSV oficiales", detalle: "Generación y facturación, más mi catálogo de plantas" },
+  { etapa: "EXTRACCIÓN", imagen: "codigo.png", titulo: "Python + Pandas", detalle: "Lectura de los archivos de cada año" },
+  { etapa: "TRANSFORMACIÓN", imagen: "transformacion.png", detalle: "Pandas: unifica nombres, quita totales, pasa los meses a filas y convierte MWh a kWh" },
+  { etapa: "VALIDACIÓN", icono: "check", titulo: "Controles de calidad", detalle: "Negativos, meses copiados y precio por kWh", dorado: true },
+  { etapa: "CARGA", icono: "base", titulo: "Base lista para SQL", detalle: "energia.db con 3 tablas" },
+];
+
+function FlujoEnergia() {
+  const trazo = { width: 26, height: 26, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+
+  return (
+    <aside>
+      <div style={{ background: "var(--marino)", border: "1px solid var(--marino-hover)", borderRadius: "16px", padding: "1.5rem", color: "#F8FAFC", boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.5)", fontSize: "0.85rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1.5rem", borderBottom: "1px solid var(--marino-hover)", paddingBottom: "1rem" }}>
+          <div style={{ width: "40px", height: "40px", borderRadius: "8px", border: "1px solid #9DB9D8", display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(85, 126, 166, 0.1)", color: "var(--dorado)", flexShrink: 0 }}>
+            <Icono tipo="rayo" />
+          </div>
+          <div>
+            <h3 style={{ margin: 0, fontSize: "1.1rem", fontWeight: "700", color: "#F8FAFC" }}>Flujo del proceso ETL</h3>
+            <p style={{ margin: 0, fontSize: "0.75rem", color: "#94A3B8" }}>Generación y facturación · Electricidad en Panamá</p>
+          </div>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", alignItems: "center" }}>
+          {pasosFlujoEnergia.map((paso, i) => {
+            const borde = paso.dorado ? "var(--dorado)" : "var(--acero)";
+            const color = paso.dorado ? "var(--dorado)" : "#9DB9D8";
+            const fondo = paso.dorado ? "rgba(217, 179, 112, 0.2)" : "rgba(85, 126, 166, 0.2)";
+            return (
+              <Fragment key={paso.etapa}>
+                {i > 0 && (
+                  <div style={{ color, fontSize: "1.2rem", fontWeight: "bold", textShadow: `0 0 8px ${color}`, margin: "0.2rem 0" }}>↓</div>
+                )}
+                <div style={{ width: "100%", background: "var(--marino-oscuro)", border: `1px solid ${borde}`, borderRadius: "12px", padding: "1rem" }}>
+                  <div style={{ display: "inline-block", background: fondo, color, padding: "0.2rem 0.6rem", borderRadius: "20px", fontSize: "0.7rem", fontWeight: "700", letterSpacing: "0.05em", marginBottom: "0.75rem" }}>
+                    {paso.etapa}
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+                    <div style={{ width: "48px", height: "48px", borderRadius: "8px", border: `1px dashed ${borde}`, display: "flex", alignItems: "center", justifyContent: "center", color, flexShrink: 0 }}>
+                      {paso.imagen && <img src={paso.imagen} alt="" style={{ width: "90%", height: "90%", objectFit: "cover" }} />}
+                      {paso.icono === "check" && (
+                        <svg {...trazo}>
+                          <circle cx="12" cy="12" r="9" />
+                          <path d="m8 12 3 3 5-6" />
+                        </svg>
+                      )}
+                      {paso.icono === "base" && (
+                        <svg {...trazo}>
+                          <ellipse cx="12" cy="5" rx="8" ry="3" />
+                          <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+                          <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+                        </svg>
+                      )}
+                    </div>
+                    <div>
+                      {paso.titulo && <div style={{ fontWeight: "600", color: "#E2E8F0" }}>{paso.titulo}</div>}
+                      <div style={{ fontSize: "0.75rem", color: paso.titulo ? "#94A3B8" : "#CBD5E1" }}>{paso.detalle}</div>
+                    </div>
+                  </div>
+                </div>
+              </Fragment>
+            );
+          })}
+        </div>
+      </div>
+    </aside>
+  );
+}
+
 /* FICHA INDIVIDUAL DE UN TRABAJO */
 
 function DetalleTrabajo() {
@@ -1476,6 +1548,8 @@ function DetalleTrabajo() {
               </>
             )}
           </div>
+
+          {trabajo.id === "energia-etl" && <FlujoEnergia />}
 
           {/* LA BARRA LATERAL DEL ETL SOLO APARECE EN EL METRO DE PANAMÁ */}
           {esMetro && (
