@@ -26,11 +26,11 @@ const areas = [
   {
     id: "proyectos2",
     titulo: "Caso de Estudio 2",
-    especialidad: "Pendiente",
-    descripcion: "Pendiente.",
-    enlace: "Ver informes",
-    icono: "documento",
-    visible: false,
+    especialidad: "Electricidad en Panamá: generación y facturación (2019–2026)",
+    descripcion: "ETL en Python sobre datos de generación por planta y facturación por distribuidora, carga en SQLite y análisis con consultas SQL.",
+    enlace: "Ver proyecto",
+    icono: "rayo",
+    visible: true,
   },
   {
     id: "proyectos3",
@@ -198,6 +198,307 @@ pbixUrl: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/releases/download/v1.
 
   },
   {
+    id: "energia-etl",
+    categoria: "proyectos2",
+    titulo: "ETL en Python",
+    descripcion:
+      "Limpieza y consolidación de los archivos anuales de generación y facturación, con unificación de nombres y unidades, y carga en una base SQLite de tres tablas.",
+    herramientas: ["Python", "Pandas", "SQLite", "ETL"],
+    objetivo:
+      "Desarrollar un proceso ETL en Python que consolide los archivos anuales de generación por planta y de facturación por distribuidora, corrija sus diferencias de formato y entregue una base de datos SQLite lista para consultar con SQL.",
+    fuente:
+      "Archivos CSV de generación por planta (2019–2021 y 2023–2026) y de facturación por distribuidora (2019–2026) publicados por la Autoridad Nacional de los Servicios Públicos (ASEP) en el portal de Datos Abiertos de Panamá. Abajo está la copia de cada archivo usada en este proyecto. El catálogo de plantas es de elaboración propia: clasifica cada planta por tipo de fuente y si es renovable, para poder analizarlo con SQL.",
+    notaFuentes:
+      "No se incluye la generación de 2022: el archivo disponible para ese año repetía los datos de otro, así que se excluyó en lugar de usar cifras duplicadas.",
+    fuentes: [
+      { nombre: "CSV Generación 2019", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/generacion-2019.csv" },
+      { nombre: "CSV Generación 2020", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/generacion-2020.csv" },
+      { nombre: "CSV Generación 2021", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/generacion-2021.csv" },
+      { nombre: "CSV Generación 2023", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/generacion-2023.csv" },
+      { nombre: "CSV Generación 2024", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/generacion-2024.csv" },
+      { nombre: "CSV Generación 2025", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/generacion-2025.csv" },
+      { nombre: "CSV Generación 2026", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/generacion-2026.csv" },
+      { nombre: "CSV Facturación 2019", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/factu-2019.csv" },
+      { nombre: "CSV Facturación 2020", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/factu-2020.csv" },
+      { nombre: "CSV Facturación 2021", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/factu-2021.csv" },
+      { nombre: "CSV Facturación 2022", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/factu-2022.csv" },
+      { nombre: "CSV Facturación 2023", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/factu-2023.csv" },
+      { nombre: "CSV Facturación 2024", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/factu-2024.csv" },
+      { nombre: "CSV Facturación 2025", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/factu-2025.csv" },
+      { nombre: "CSV Facturación 2026", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/factu-2026.csv" },
+      { nombre: "CSV Catálogo de plantas (elaboración propia)", url: "https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/datos/plantas.csv" },
+    ],
+    codigoPandas: `import pandas as pd
+
+# dtype=str: todo entra como texto y se convierte después, de forma controlada.
+# sep=None detecta el separador de cada archivo.
+def leer_csv(ruta, codificacion="utf-8-sig", encabezado="infer"):
+    try:
+        return pd.read_csv(ruta, dtype=str, sep=None, engine="python",
+                           encoding=codificacion, header=encabezado)
+    except UnicodeDecodeError:
+        return pd.read_csv(ruta, dtype=str, sep=None, engine="python",
+                           encoding="latin-1", header=encabezado)`,
+    pasosTransformacion: [
+      {
+        titulo: "04.1 Unificación de nombres:",
+        descripcion:
+          "Una misma empresa o planta aparece escrita de varias formas según el año («BLM», «B L M», «B Las Minas»). Dos diccionarios de equivalencias las llevan a un solo nombre.",
+        codigo: `generacion["Empresa"] = generacion["Empresa"].replace(empresas)
+generacion["Planta"] = generacion["Planta"].replace(plantas)`,
+      },
+      {
+        titulo: "04.2 De meses en columnas a una fila por mes:",
+        descripcion:
+          "Los archivos de generación traen un mes por columna. Para consultarlos con SQL se pasan a una fila por planta, año y mes.",
+        codigo: `generacion = generacion.melt(
+    id_vars=["Empresa", "Planta", "Anio"],
+    value_vars=meses,
+    var_name="Mes",
+    value_name="Energia_MWh",
+)`,
+      },
+      {
+        titulo: "04.3 Unidades de energía:",
+        descripcion:
+          "ENSA reporta en MWh los años 2019, 2020, 2024 y 2025, y el resto de los datos está en kWh. Las filas en MWh se detectan porque su precio por unidad supera B/. 1, y se convierten a kWh.",
+        codigo: `precio = facturacion["Facturado"] / facturacion["Energia_kWh"]
+en_mwh = precio > 1
+facturacion.loc[en_mwh, "Energia_kWh"] = facturacion.loc[en_mwh, "Energia_kWh"] * 1000`,
+      },
+    ],
+    incidencias: [
+      { estado: "Corregida", hallazgo: "Filas de totales mezcladas con los datos", tratamiento: "Se eliminaron para no contar la energía dos veces." },
+      { estado: "Corregida", hallazgo: "Nombres de empresas y plantas escritos de distintas formas", tratamiento: "Se unificaron con diccionarios de equivalencias." },
+      { estado: "Corregida", hallazgo: "ENSA en MWh en 2019, 2020, 2024 y 2025", tratamiento: "Se convirtió a kWh (48 filas)." },
+      { estado: "Documentada", hallazgo: "EDEMET, octubre de 2021: 828 millones de kWh, cerca del triple de los meses vecinos", tratamiento: "Se conserva. Lo facturado ese mes es normal, así que el error parece estar en la energía." },
+      { estado: "Documentada", hallazgo: "Valores negativos de generación (Pacora en marzo de 2019 y 2020, IDB en marzo de 2020)", tratamiento: "Se conservan: pueden ser consumo propio de la planta." },
+      { estado: "Documentada", hallazgo: "Meses que parecen copiados del anterior (marzo y octubre de 2019, marzo y junio de 2020, marzo de 2021)", tratamiento: "Se conservan: no hay forma de reconstruir el dato real." },
+      { estado: "Documentada", hallazgo: "Falta la generación de 2022", tratamiento: "No se inventó ni se rellenó." },
+    ],
+    codigoGuardado: `conexion = sqlite3.connect(ruta_bd)
+generacion.to_sql("generacion", conexion, if_exists="replace", index=False)
+plantas.to_sql("plantas", conexion, if_exists="replace", index=False)
+facturacion.to_sql("facturacion", conexion, if_exists="replace", index=False)`,
+    tablas: [
+      { nombre: "generacion", detalle: "1,796 filas: energía mensual por planta (MWh)." },
+      { nombre: "plantas", detalle: "28 filas: tipo de fuente y si es renovable." },
+      { nombre: "facturacion", detalle: "276 filas: clientes, energía (kWh) y facturación por distribuidora." },
+    ],
+  },
+  {
+    id: "energia-sql",
+    categoria: "proyectos2",
+    titulo: "Consultas en SQL",
+    descripcion:
+      "Preguntas sobre la matriz de generación y el consumo eléctrico, respondidas con consultas sobre la base construida en el ETL.",
+    herramientas: ["SQL", "SQLite", "Análisis"],
+    objetivo:
+      "Responder con SQL preguntas sobre la generación y el consumo de electricidad en Panamá, usando las tres tablas de la base construida en el ETL.",
+    consultas: [
+      {
+        titulo: "03. Porcentaje renovable por año",
+        descripcion:
+          "Separa la energía de cada año en renovable, térmica y sin clasificar con SUM y CASE WHEN. Después se calculan dos porcentajes con Pandas.",
+        codigo: `SELECT g.Anio,
+       ROUND(SUM(CASE WHEN p.Renovable = 'Sí' THEN g.Energia_MWh ELSE 0 END), 0) AS Renovable_MWh,
+       ROUND(SUM(CASE WHEN p.Renovable = 'No' THEN g.Energia_MWh ELSE 0 END), 0) AS Termica_MWh,
+       ROUND(SUM(CASE WHEN p.Renovable = 'Sin clasificar' THEN g.Energia_MWh ELSE 0 END), 0) AS Sin_clasificar_MWh,
+       ROUND(SUM(g.Energia_MWh), 0) AS Total_MWh
+FROM generacion AS g
+JOIN plantas AS p ON p.Planta = g.Planta
+GROUP BY g.Anio
+ORDER BY g.Anio;`,
+        unidad: "Energía en GWh (la consulta la devuelve en MWh).",
+        columnas: ["Año", "Renovable", "Térmica", "Sin clasificar", "Total", "% del total", "% de lo clasificado"],
+        filas: [
+          ["2019", "5,123", "3,860", "482", "9,465", "54.1%", "57.0%"],
+          ["2020", "6,808", "2,554", "1,787", "11,149", "61.1%", "72.7%"],
+          ["2021", "7,102", "1,900", "2,041", "11,042", "64.3%", "78.9%"],
+          ["2023", "5,277", "3,976", "2,646", "11,900", "44.3%", "57.0%"],
+          ["2024", "6,894", "3,203", "2,832", "12,929", "53.3%", "68.3%"],
+          ["2025", "6,775", "3,370", "2,996", "13,140", "51.6%", "66.8%"],
+          ["2026 (8 meses)", "3,956", "3,328", "2,062", "9,347", "42.3%", "54.3%"],
+        ],
+        lecturas: [
+          "El «% del total» es el mínimo seguro, porque no cuenta como renovable nada de lo que está sin clasificar.",
+          "El «% de lo clasificado» deja fuera lo sin clasificar. Es una estimación: supone que «Otros» tiene la misma mezcla que el resto, y eso no se puede comprobar.",
+          "La participación renovable más alta se ve en 2021. En 2023 baja, cuando la generación térmica sube a más del doble.",
+          "De 2026 solo se tienen ocho meses, por eso no se compara directamente con los años completos.",
+        ],
+      },
+      {
+        titulo: "04. Generación anual por tipo de fuente",
+        descripcion:
+          "Une la tabla de generación con el catálogo de plantas mediante un JOIN y suma la energía de cada año por tipo de fuente.",
+        codigo: `SELECT g.Anio,
+       p.Tipo_Fuente,
+       ROUND(SUM(g.Energia_MWh), 0) AS Generacion_MWh
+FROM generacion AS g
+JOIN plantas AS p ON p.Planta = g.Planta
+GROUP BY g.Anio, p.Tipo_Fuente
+ORDER BY g.Anio, Generacion_MWh DESC;`,
+        unidad: "Resultado en GWh (la consulta lo devuelve en MWh).",
+        columnas: ["Año", "Hidroeléctrica", "Térmica", "Eólica", "Solar", "Sin clasificar", "Total"],
+        filas: [
+          ["2019", "4,403", "3,860", "719", "–", "482", "9,465"],
+          ["2020", "6,061", "2,554", "748", "–", "1,787", "11,149"],
+          ["2021", "6,943", "1,900", "–", "159", "2,041", "11,042"],
+          ["2023", "5,057", "3,976", "–", "221", "2,646", "11,900"],
+          ["2024", "6,684", "3,203", "–", "210", "2,832", "12,929"],
+          ["2025", "6,601", "3,370", "–", "174", "2,996", "13,140"],
+          ["2026 (8 meses)", "3,811", "3,328", "–", "145", "2,062", "9,347"],
+        ],
+        lecturas: [
+          "En todos los años que se revisaron, la mayor parte de la energía viene de las hidroeléctricas.",
+          "Los archivos traen una fila llamada «Otros» que junta varias plantas. Como no se sabe qué tipo de fuente usa cada una, se dejó como «Sin clasificar». Desde 2020 es entre el 16% y el 23% del total.",
+          "La energía eólica solo aparece en 2019 y 2020. Eso no quiere decir que se haya dejado de producir, desde 2021 ya no aparece en los archivos y no se sabe si quedó dentro de «Otros».",
+          "De 2026 solo se tienen ocho meses, por eso no se compara su total con el de los otros años.",
+        ],
+      },
+      {
+        titulo: "05. Plantas que más generan",
+        descripcion:
+          "Ordena las plantas por su promedio anual de generación entre 2019 y 2025. Se usa el promedio porque no todas tienen los mismos años de datos, y se excluye «Otros» porque agrupa varias plantas.",
+        codigo: `SELECT g.Planta,
+       p.Tipo_Fuente,
+       COUNT(DISTINCT g.Anio) AS Anios_con_datos,
+       ROUND(SUM(g.Energia_MWh) / 1000, 0) AS Total_GWh,
+       ROUND(SUM(g.Energia_MWh) / 1000 / COUNT(DISTINCT g.Anio), 0) AS Promedio_anual_GWh
+FROM generacion AS g
+JOIN plantas AS p ON p.Planta = g.Planta
+WHERE g.Anio <= 2025
+  AND g.Planta <> 'Otros'
+GROUP BY g.Planta, p.Tipo_Fuente
+ORDER BY Promedio_anual_GWh DESC
+LIMIT 10;`,
+        unidad: "Las 10 primeras plantas, en GWh.",
+        columnas: ["Planta", "Fuente", "Años con datos", "Total", "Promedio anual"],
+        filas: [
+          ["Gas Natural del Atlántico", "Térmica", "6", "10,696", "1,783"],
+          ["Fortuna", "Hidroeléctrica", "6", "9,137", "1,523"],
+          ["Gatun", "Térmica", "2", "2,298", "1,149"],
+          ["Chan", "Hidroeléctrica", "6", "4,758", "793"],
+          ["UEP", "Eólica", "2", "1,467", "733"],
+          ["Bayano", "Hidroeléctrica", "6", "3,522", "587"],
+          ["Ideal", "Hidroeléctrica", "6", "3,235", "539"],
+          ["Estí", "Hidroeléctrica", "6", "3,034", "506"],
+          ["Monte Lirio", "Hidroeléctrica", "6", "2,442", "407"],
+          ["Alternegy", "Hidroeléctrica", "6", "2,006", "334"],
+        ],
+        lecturas: [
+          "Gas Natural del Atlántico y Fortuna tienen los promedios anuales más altos.",
+          "El promedio de Gatun se queda corto: en 2024 solo generó en 5 meses. En 2025 produjo 2,179 GWh.",
+          "UEP solo tiene datos de 2019 y 2020, así que su puesto no refleja la situación actual.",
+          "«Ideal» es también el nombre de la empresa, por lo que esa fila podría agrupar varias plantas.",
+        ],
+      },
+      {
+        titulo: "06. Clientes y consumo por distribuidora",
+        descripcion:
+          "Resume por año los clientes y la energía de cada distribuidora. La energía de los meses se suma, pero los clientes se promedian: sumarlos contaría doce veces a las mismas personas.",
+        codigo: `SELECT Empresa,
+       Anio,
+       COUNT(*) AS Meses,
+       ROUND(AVG(Clientes), 0) AS Clientes_promedio,
+       ROUND(SUM(Energia_kWh) / 1000000, 1) AS Energia_GWh,
+       ROUND(SUM(Energia_kWh) / SUM(Clientes), 0) AS Consumo_kWh_cliente_mes
+FROM facturacion
+GROUP BY Empresa, Anio
+ORDER BY Empresa, Anio;`,
+        unidad: "Energía en GWh y consumo en kWh por cliente al mes.",
+        columnas: ["Distribuidora", "Año", "Clientes promedio", "Energía", "Consumo por cliente"],
+        filas: [
+          ["EDECHI", "2019", "159,179", "775.7", "406"],
+          ["EDECHI", "2020", "164,301", "837.7", "425"],
+          ["EDECHI", "2021", "168,397", "811.0", "401"],
+          ["EDECHI", "2022", "173,289", "851.7", "410"],
+          ["EDECHI", "2023", "177,518", "911.9", "428"],
+          ["EDECHI", "2024", "182,084", "975.0", "446"],
+          ["EDECHI", "2025", "185,576", "972.0", "436"],
+          ["EDECHI", "2026 (8 meses)", "188,230", "700.0", "465"],
+          ["EDEMET", "2019", "508,083", "3,308.5", "543"],
+          ["EDEMET", "2020", "524,332", "3,869.2", "615"],
+          ["EDEMET", "2021", "538,561", "3,897.6*", "603*"],
+          ["EDEMET", "2022", "556,158", "3,477.2", "521"],
+          ["EDEMET", "2023", "571,309", "3,739.2", "545"],
+          ["EDEMET", "2024", "584,504", "3,895.8", "555"],
+          ["EDEMET", "2025", "593,235", "3,903.0", "548"],
+          ["EDEMET", "2026 (8 meses)", "600,813", "2,771.8", "577"],
+          ["ENSA", "2019", "462,322", "2,831.4", "510"],
+          ["ENSA", "2020", "471,602", "3,209.8", "567"],
+          ["ENSA", "2021", "486,208", "2,942.1", "504"],
+          ["ENSA", "2022", "502,817", "3,026.9", "502"],
+          ["ENSA", "2023", "520,526", "3,223.4", "516"],
+          ["ENSA", "2024", "531,824", "3,367.8", "528"],
+          ["ENSA", "2025", "534,991", "3,324.5", "518"],
+          ["ENSA", "2026 (8 meses)", "544,389", "2,372.5", "545"],
+        ],
+        lecturas: [
+          "Entre 2019 y 2025 las tres distribuidoras crecen en clientes: alrededor de 17% en EDEMET y EDECHI, y 16% en ENSA.",
+          "El consumo por cliente de 2025 es parecido al de 2019 en EDEMET y ENSA, y sube más en EDECHI.",
+          "En 2020 el consumo por cliente sube en las tres distribuidoras.",
+          "* EDEMET 2021 está inflado por el dato de octubre (828 millones de kWh), que parece un error. Sin ese mes, el consumo sería de unos 519 kWh por cliente.",
+          "De 2026 solo se tienen ocho meses, por eso su energía total no se compara con la de los otros años.",
+        ],
+      },
+      {
+        titulo: "07. Precio promedio por kWh",
+        descripcion:
+          "Divide lo facturado en el año entre la energía del año. Así cada mes pesa según su consumo (promedio ponderado), en lugar de promediar los doce precios mensuales.",
+        codigo: `SELECT Empresa,
+       Anio,
+       ROUND(SUM(Facturado) / 1000000, 1) AS Facturado_millones,
+       ROUND(SUM(Energia_kWh) / 1000000, 1) AS Energia_GWh,
+       ROUND(SUM(Facturado) / SUM(Energia_kWh), 3) AS Precio_kWh
+FROM facturacion
+GROUP BY Empresa, Anio
+ORDER BY Empresa, Anio;`,
+        unidad: "Facturado en millones de balboas, energía en GWh y precio en balboas por kWh.",
+        columnas: ["Distribuidora", "Año", "Facturado", "Energía", "Precio por kWh"],
+        filas: [
+          ["EDECHI", "2019", "152.5", "775.7", "0.197"],
+          ["EDECHI", "2020", "172.9", "837.7", "0.206"],
+          ["EDECHI", "2021", "142.3", "811.0", "0.175"],
+          ["EDECHI", "2022", "157.8", "851.7", "0.185"],
+          ["EDECHI", "2023", "173.7", "911.9", "0.190"],
+          ["EDECHI", "2024", "206.2", "975.0", "0.212"],
+          ["EDECHI", "2025", "188.3", "972.0", "0.194"],
+          ["EDECHI", "2026 (8 meses)", "136.5", "700.0", "0.195"],
+          ["EDEMET", "2019", "629.2", "3,308.5", "0.190"],
+          ["EDEMET", "2020", "751.2", "3,869.2", "0.194"],
+          ["EDEMET", "2021", "639.7", "3,897.6*", "0.164*"],
+          ["EDEMET", "2022", "700.3", "3,477.2", "0.201"],
+          ["EDEMET", "2023", "738.8", "3,739.2", "0.198"],
+          ["EDEMET", "2024", "765.8", "3,895.8", "0.197"],
+          ["EDEMET", "2025", "800.3", "3,903.0", "0.205"],
+          ["EDEMET", "2026 (8 meses)", "583.1", "2,771.8", "0.210"],
+          ["ENSA", "2019", "509.5", "2,831.4", "0.180"],
+          ["ENSA", "2020", "666.7", "3,209.8", "0.208"],
+          ["ENSA", "2021", "466.3", "2,942.1", "0.158"],
+          ["ENSA", "2022", "596.5", "3,026.9", "0.197"],
+          ["ENSA", "2023", "627.1", "3,223.4", "0.195"],
+          ["ENSA", "2024", "718.9", "3,367.8", "0.213"],
+          ["ENSA", "2025", "738.2", "3,324.5", "0.222"],
+          ["ENSA", "2026 (8 meses)", "475.9", "2,372.5", "0.201"],
+        ],
+        lecturas: [
+          "En 2020 el precio promedio sube respecto a 2019 en las tres distribuidoras, sobre todo en ENSA.",
+          "En 2021 baja con fuerza en ENSA y EDECHI. Con estos datos no se puede saber la causa.",
+          "* EDEMET 2021 está afectado por el dato de octubre. Sin ese mes, el precio sería de B/. 0.191, casi igual al de 2019.",
+          "Es el promedio de lo facturado, no la tarifa oficial.",
+        ],
+      },
+    ],
+    preguntas: [
+      "¿Qué parte de la generación es renovable cada año?",
+      "¿Cuánto aporta cada tipo de fuente?",
+      "¿Cuáles son las plantas que más generan?",
+      "¿Cómo evolucionan los clientes y el consumo por distribuidora?",
+      "¿Cuál es el precio promedio por kWh de cada distribuidora?",
+    ],
+  },
+  {
     id: "informe-gestion",
     categoria: "informes",
     titulo: "Informe ejecutivo de gestión",
@@ -282,6 +583,14 @@ function Icono({ tipo }) {
         <path d="m18 22-2-3" />
         <path d="M8 15h.01" />
         <path d="M16 15h.01" />
+      </svg>
+    );
+  }
+
+  if (tipo === "rayo") {
+    return (
+      <svg {...props}>
+        <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
       </svg>
     );
   }
@@ -525,6 +834,164 @@ function PaginaCategoria({ categoriaId }) {
   );
 }
 
+/* VISTAS DEL CASO DE ESTUDIO 2 */
+
+const estiloNota = { marginTop: "1rem", background: "var(--fondo)", padding: "0.75rem 1rem", borderRadius: "6px", borderLeft: "4px solid var(--acero)", fontSize: "0.9rem" };
+
+function BloqueCodigo({ codigo }) {
+  return (
+    <div style={{ background: "var(--marino-oscuro)", color: "#E2E8F0", padding: "1.25rem", borderRadius: "8px", marginTop: "0.75rem", fontFamily: "monospace", fontSize: "0.85rem", overflowX: "auto" }}>
+      <pre style={{ margin: 0, fontFamily: "inherit", whiteSpace: "pre-wrap" }}>
+        <code>{codigo}</code>
+      </pre>
+    </div>
+  );
+}
+
+function VistaEnergiaEtl({ trabajo }) {
+  return (
+    <>
+      <section className="bloque-ficha">
+        <h2>01. Objetivo</h2>
+        <p>{trabajo.objetivo}</p>
+      </section>
+
+      <section className="bloque-ficha">
+        <h2>02. Fuente de los datos</h2>
+        <p>{trabajo.fuente}</p>
+        <div style={{ marginTop: "1rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+          {trabajo.fuentes.map((fuente) => (
+            <a
+              key={fuente.nombre}
+              href={fuente.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ display: "inline-flex", alignItems: "center", gap: "0.5rem", color: "var(--acero-texto)", textDecoration: "none", fontWeight: "500" }}
+            >
+              <span>📁</span> {fuente.nombre} ↗
+            </a>
+          ))}
+        </div>
+        <p style={{ marginTop: "1rem", fontSize: "0.9rem" }}>{trabajo.notaFuentes}</p>
+      </section>
+
+      <section className="bloque-ficha">
+        <h2>03. Justificación técnica</h2>
+        <p>Se seleccionó un stack simple y reproducible, adecuado para archivos CSV anuales de tamaño pequeño con formatos irregulares:</p>
+        <div style={estiloNota}>
+          <strong>Python:</strong> Lenguaje principal para recorrer los archivos de cada año y ejecutar el flujo completo.
+        </div>
+        <div style={estiloNota}>
+          <strong>Pandas:</strong> Limpieza de nombres y totales, paso de meses a filas y conversión de unidades.
+        </div>
+        <div style={estiloNota}>
+          <strong>SQLite:</strong> Base de datos en un solo archivo, sin servidor, que permite analizar los resultados con SQL.
+        </div>
+        <p style={{ marginTop: "1.5rem", marginBottom: 0, fontSize: "0.8rem" }}>🐍 cargar_sqlite.py (Pandas)</p>
+        <BloqueCodigo codigo={trabajo.codigoPandas} />
+      </section>
+
+      <section className="bloque-ficha">
+        <h2>04. Transformación y limpieza de datos</h2>
+        {trabajo.pasosTransformacion.map((paso) => (
+          <div key={paso.titulo} style={estiloNota}>
+            <h3>{paso.titulo}</h3> {paso.descripcion}
+            <BloqueCodigo codigo={paso.codigo} />
+          </div>
+        ))}
+      </section>
+
+      <section className="bloque-ficha">
+        <h2>05. Incidencias de calidad</h2>
+        {trabajo.incidencias.map((incidencia) => (
+          <div key={incidencia.hallazgo} style={estiloNota}>
+            <strong>{incidencia.estado}: {incidencia.hallazgo}.</strong> {incidencia.tratamiento}
+          </div>
+        ))}
+      </section>
+
+      <section className="bloque-ficha">
+        <h2>06. Carga en SQLite</h2>
+        <p>El script guarda el resultado en la base de datos <strong>energia.db</strong>, con tres tablas:</p>
+        <ul>
+          {trabajo.tablas.map((tabla) => (
+            <li key={tabla.nombre}><strong>{tabla.nombre}</strong> · {tabla.detalle}</li>
+          ))}
+        </ul>
+        <BloqueCodigo codigo={trabajo.codigoGuardado} />
+        <p style={{ marginTop: "1rem" }}>
+          <a href="https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/cargar_sqlite.py" target="_blank" rel="noopener noreferrer">
+            💻 Ver código fuente en Python ↗
+          </a>
+        </p>
+      </section>
+    </>
+  );
+}
+
+function VistaEnergiaSql({ trabajo }) {
+  return (
+    <>
+      <section className="bloque-ficha">
+        <h2>01. Objetivo</h2>
+        <p>{trabajo.objetivo}</p>
+      </section>
+
+      <section className="bloque-ficha">
+        <h2>02. Preguntas de análisis</h2>
+        <ol>
+          {trabajo.preguntas.map((pregunta) => (
+            <li key={pregunta}>{pregunta}</li>
+          ))}
+        </ol>
+        <p style={estiloNota}>Las cinco preguntas están respondidas abajo.</p>
+      </section>
+
+      {trabajo.consultas.map((consulta) => (
+        <section className="bloque-ficha" key={consulta.titulo}>
+          <h2>{consulta.titulo}</h2>
+          <p>{consulta.descripcion}</p>
+          <BloqueCodigo codigo={consulta.codigo} />
+
+          <p style={{ marginTop: "1.5rem", fontSize: "0.85rem" }}>{consulta.unidad}</p>
+          <div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.85rem", textAlign: "right", whiteSpace: "nowrap" }}>
+              <thead>
+                <tr>
+                  {consulta.columnas.map((columna) => (
+                    <th key={columna} style={{ padding: "0.5rem", borderBottom: "2px solid var(--acero)", color: "var(--marino)", whiteSpace: "normal", verticalAlign: "bottom" }}>{columna}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {consulta.filas.map((fila) => (
+                  <tr key={fila.join("|")}>
+                    {fila.map((valor, i) => (
+                      <td key={consulta.columnas[i]} style={{ padding: "0.5rem", borderBottom: "1px solid var(--acero-claro)" }}>{valor}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <ul style={{ marginTop: "1rem" }}>
+            {consulta.lecturas.map((lectura) => (
+              <li key={lectura}>{lectura}</li>
+            ))}
+          </ul>
+
+          <p style={{ marginTop: "1rem" }}>
+            <a href="https://github.com/HaroldTrabajo-BI/Proyectos-BI/blob/main/proyecto-energia/analisis.py" target="_blank" rel="noopener noreferrer">
+              💻 Ver código de las consultas ↗
+            </a>
+          </p>
+        </section>
+      ))}
+    </>
+  );
+}
+
 /* FICHA INDIVIDUAL DE UN TRABAJO */
 
 function DetalleTrabajo() {
@@ -567,7 +1034,11 @@ function DetalleTrabajo() {
         <div className="ficha-contenido">
 
           <div className="ficha-principal">
-            {esMetro ? (
+            {trabajo.id === "energia-etl" ? (
+              <VistaEnergiaEtl trabajo={trabajo} />
+            ) : trabajo.id === "energia-sql" ? (
+              <VistaEnergiaSql trabajo={trabajo} />
+            ) : esMetro ? (
               /* =================== VISTA 1:METRO DE PANAMÁ (ETL) =================== */
               <>
                 {/* CONTENIDO EXCLUSIVO: METRO DE PANAMÁ (ETL) */}
@@ -1182,6 +1653,13 @@ function App() {
           path="/proyectos"
           element={
             <PaginaCategoria categoriaId="proyectos" />
+          }
+        />
+
+        <Route
+          path="/proyectos2"
+          element={
+            <PaginaCategoria categoriaId="proyectos2" />
           }
         />
 
